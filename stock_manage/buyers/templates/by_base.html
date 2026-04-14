@@ -43,7 +43,7 @@
         .nav-link { position: relative; }
         .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: #c5a059; transition: width 0.4s; }
         .nav-link:hover::after { width: 100%; }
-        .marquee { animation: marquee 25s linear infinite; }
+        .marquee { animation: marquee 50s linear infinite; }
         @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
         /* Custom Scrollbar */
@@ -68,10 +68,81 @@
             scrollbar-width: thin;
             scrollbar-color: #1a1a1a #fbf9f5;
         }
+
+        /* Premium Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 1.2s cubic-bezier(0.8, 0, 0.2, 1), visibility 1.2s;
+        }
+        #preloader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .preloader-content {
+            text-align: center;
+            position: relative;
+        }
+        .preloader-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: -0.05em;
+            color: #1a1a1a;
+            position: relative;
+            overflow: hidden;
+        }
+        .preloader-logo span {
+            display: inline-block;
+            animation: preloaderReveal 1.5s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+            transform: translateY(100%);
+        }
+        .preloader-line {
+            width: 40px;
+            height: 2px;
+            background: #c5a059;
+            margin: 1rem auto 0;
+            transform: scaleX(0);
+            animation: lineExpand 1.2s cubic-bezier(0.7, 0, 0.3, 1) forwards 0.8s;
+        }
+        @keyframes preloaderReveal {
+            to { transform: translateY(0); }
+        }
+        @keyframes lineExpand {
+            to { transform: scaleX(1); }
+        }
+        .preloader-subtext {
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.6em;
+            color: #a8a8a8;
+            margin-top: 1.5rem;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards 1.2s;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body class="bg-white text-primary font-sans antialiased overflow-x-hidden">
+
+    <!-- Premium Preloader -->
+    <div id="preloader">
+        <div class="preloader-content">
+            <div class="preloader-logo">
+                <span>LUXE</span><span class="text-accent">.</span>
+            </div>
+            <div class="preloader-line"></div>
+            <div class="preloader-subtext">The Art of Pure Beauty</div>
+        </div>
+    </div>
 
     <!-- Luxe Header -->
     <div class="bg-primary text-[#dfc691] text-[10px] sm:text-xs tracking-[0.2em] uppercase py-2.5 text-center font-semibold relative overflow-hidden">
@@ -93,33 +164,115 @@
                 <a href="{% url 'by_index' %}" class="nav-link text-[10px] uppercase tracking-[0.2em] font-bold text-accent">Home</a>
                 <a href="{% url 'by_shop' %}" class="nav-link text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500 hover:text-accent">Shop</a>
                 <a href="{% url 'by_blog' %}" class="nav-link text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500 hover:text-accent">Journal</a>
-                <a href="{% url 'by_contact' %}" class="nav-link text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500 hover:text-accent">Concierge</a>
+                <a href="{% url 'by_contact' %}" class="nav-link text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500 hover:text-accent">Get In Touch</a>
             </div>
-            <div class="flex items-center space-x-6">
-                <button class="p-2 hover:text-accent transition-all duration-300"><i data-lucide="search" class="w-5 h-5"></i></button>
+            <div class="flex items-center space-x-3 sm:space-x-4 lg:space-x-6">
+                <!-- Desktop Search Form (Hidden on Mobile) -->
+                <form action="{% url 'by_shop' %}" method="GET" id="desktop-search-form" class="hidden sm:flex relative items-center justify-end w-9 transition-all duration-500 overflow-hidden rounded-full bg-white z-[60]">
+                    <input type="text" name="q" id="desktop-search-input" placeholder="Search curations..." class="w-full h-9 pr-9 pl-4 bg-transparent text-xs outline-none transition-opacity duration-300 opacity-0 pointer-events-none">
+                    <button type="button" id="desktop-search-btn" class="absolute right-0 w-9 h-9 flex items-center justify-center hover:text-accent transition-all duration-300 z-10 bg-white"><i data-lucide="search" class="w-5 h-5"></i></button>
+                    <button type="button" id="desktop-search-close" class="absolute left-2 w-5 h-5 flex items-center justify-center text-gray-400 hover:text-accent transition-all opacity-0 pointer-events-none"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </form>
+
+                <!-- Mobile Search Trigger Button -->
+                <button type="button" id="mobile-search-trigger" class="sm:hidden p-2 hover:text-accent transition-all duration-300 relative z-[60]">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </button>
+                
                 <a href="{% url 'by_profile' %}" class="hidden sm:block p-2 hover:text-accent transition-all duration-300"><i data-lucide="user" class="w-5 h-5"></i></a>
                 <a href="{% url 'by_wishlist' %}" class="p-2 hover:text-accent transition-all duration-300 relative">
                     <i data-lucide="heart" class="w-5 h-5"></i>
-                    {% comment %} <span class="absolute top-1 right-1 bg-accent text-[8px] text-white w-3 h-3 rounded-full flex items-center justify-center font-bold">4</span> {% endcomment %}
                 </a>
                 <a href="{% url 'by_cart' %}" class="p-2 hover:text-accent transition-all duration-300 relative group">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                    {% comment %} <span class="absolute top-1 right-1 bg-primary text-[8px] text-white w-3 h-3 rounded-full flex items-center justify-center font-bold group-hover:bg-accent transition-colors">2</span> {% endcomment %}
                 </a>
             </div>
         </nav>
     </header>
-    <div id="mobile-menu" class="fixed inset-0 z-[60] bg-white transform translate-x-full transition-transform duration-700 lg:hidden">
-        <div class="p-8 h-full flex flex-col">
-            <div class="flex justify-between items-center mb-20 text-primary">
-                <span class="font-serif text-3xl font-black">LUXE.</span>
-                <button id="close-mobile-menu" class="p-2 bg-gray-50 rounded-full"><i data-lucide="x" class="w-6 h-6"></i></button>
+
+    <!-- Premium Mobile Search Panel -->
+    <div id="mobile-search-panel" class="fixed inset-0 z-[70] transform -translate-y-full transition-transform duration-500 sm:hidden flex flex-col">
+        <div class="p-6 bg-white shadow-xl relative z-10 w-full pt-8 h-auto pb-8 rounded-b-3xl">
+            <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                <span class="font-serif text-2xl font-black tracking-tighter text-primary">SEARCH<span class="text-accent">.</span></span>
+                <button type="button" id="close-mobile-search" class="p-3 bg-gray-50 rounded-full hover:bg-accent hover:text-white transition-all shadow-sm">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
-            <div class="flex flex-col space-y-10">
-                <a href="{% url 'by_index' %}" class="text-3xl font-serif text-primary">Home</a>
-                <a href="{% url 'by_shop' %}" class="text-3xl font-serif text-primary">Collections</a>
-                <a href="{% url 'by_blog' %}" class="text-3xl font-serif text-primary">Our Story</a>
-                <a href="{% url 'by_contact' %}" class="text-3xl font-serif text-primary">Concierge</a>
+            <form action="{% url 'by_shop' %}" method="GET" id="mobile-search-form" class="relative group w-full">
+                <input type="text" name="q" id="mobile-search-input" placeholder="What are you looking for?" class="w-full bg-gray-50 border border-transparent focus:border-accent/30 rounded-2xl py-5 px-6 pr-16 text-sm outline-none transition-all">
+                <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-primary text-white rounded-xl shadow-md hover:bg-accent transition-all">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </button>
+            </form>
+            <p class="text-[9px] uppercase tracking-[0.3em] font-bold text-gray-400 mt-6 text-center">Press search to find curations</p>
+        </div>
+        <!-- Backdrop -->
+        <div id="mobile-search-backdrop" class="flex-grow bg-black/20 backdrop-blur-sm opacity-0 transition-opacity duration-500 pointer-events-none"></div>
+    </div>
+
+    <div id="mobile-menu" class="fixed inset-0 z-[60] bg-white transform translate-x-full transition-transform duration-700 lg:hidden overflow-hidden">
+        <!-- Decorative Background -->
+        <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-full h-1/2 bg-brandCream -z-10 opacity-50"></div>
+        
+        <div class="p-8 h-full flex flex-col relative z-20">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-16 text-primary">
+                <a href="{% url 'by_index' %}" class="font-serif text-3xl font-black tracking-tighter">LUXE<span class="text-accent">.</span></a>
+                <button id="close-mobile-menu" class="p-3 bg-gray-50 rounded-full hover:bg-accent hover:text-white transition-all shadow-sm">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="flex flex-col space-y-8 flex-grow">
+                <div class="space-y-1">
+                    <span class="text-[8px] uppercase tracking-[0.5em] text-accent font-bold mb-4 block">Discovery</span>
+                    <a href="{% url 'by_index' %}" class="flex items-center justify-between group">
+                        <span class="text-4xl font-serif text-primary group-hover:text-accent transition-colors">Home</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-200 group-hover:text-accent transition-all"></i>
+                    </a>
+                </div>
+                <div class="space-y-1">
+                    <span class="text-[8px] uppercase tracking-[0.5em] text-accent font-bold mb-4 block">Store</span>
+                    <a href="{% url 'by_shop' %}" class="flex items-center justify-between group">
+                        <span class="text-4xl font-serif text-primary group-hover:text-accent transition-colors">Collections</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-200 group-hover:text-accent transition-all"></i>
+                    </a>
+                </div>
+                <div class="space-y-1">
+                    <span class="text-[8px] uppercase tracking-[0.5em] text-accent font-bold mb-4 block">Maison</span>
+                    <a href="{% url 'by_blog' %}" class="flex items-center justify-between group">
+                        <span class="text-4xl font-serif text-primary group-hover:text-accent transition-colors">Journal</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-200 group-hover:text-accent transition-all"></i>
+                    </a>
+                </div>
+                <div class="space-y-1">
+                    <span class="text-[8px] uppercase tracking-[0.5em] text-accent font-bold mb-4 block">Assistance</span>
+                    <a href="{% url 'by_contact' %}" class="flex items-center justify-between group">
+                        <span class="text-4xl font-serif text-primary group-hover:text-accent transition-colors">Get In Touch</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-200 group-hover:text-accent transition-all"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Mobile Drawer Footer -->
+            <div class="pt-12 border-t border-gray-100 italic">
+                <div class="flex justify-between items-center mb-8">
+                    <div class="space-y-2">
+                        <p class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Connect With Us</p>
+                        <div class="flex space-x-6 text-primary">
+                            <a href="#" class="hover:text-accent transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                            <a href="#" class="hover:text-accent transition-colors"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Support</p>
+                        <a href="tel:+911234567890" class="text-xs font-bold text-primary hover:text-accent">+91 12345 67890</a>
+                    </div>
+                </div>
+                <p class="text-[8px] text-gray-400 uppercase tracking-[0.4em] font-black text-center">Excellence in every detail</p>
             </div>
         </div>
     </div>
@@ -148,7 +301,7 @@
                 <div>
                     <h4 class="text-white text-[11px] uppercase tracking-[0.3em] font-bold mb-10">Assistance</h4>
                     <ul class="space-y-4 text-xs uppercase tracking-widest font-semibold">
-                        <li><a href="{% url 'by_contact' %}" class="hover:text-white transition-all duration-300">Concierge</a></li>
+                        <li><a href="{% url 'by_contact' %}" class="hover:text-white transition-all duration-300">Get In Touch</a></li>
                         <li><a href="{% url 'by_history' %}" class="hover:text-white transition-all duration-300">Shipping Track</a></li>
                     </ul>
                 </div>
@@ -171,6 +324,20 @@
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="{% static 'js/main.js' %}"></script>
     <script>
+        // Hiding Preloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            const isFiltered = window.location.search.length > 0;
+            
+            if (isFiltered && window.location.pathname.includes('/shop/')) {
+                preloader.style.display = 'none';
+            } else {
+                setTimeout(() => {
+                    preloader.classList.add('fade-out');
+                }, 500);
+            }
+        });
+
         lucide.createIcons();
         AOS.init({ duration: 1000, once: true });
         
@@ -196,6 +363,80 @@
         closeMobileMenu.addEventListener('click', () => {
             mobileMenu.classList.add('translate-x-full');
         });
+
+        // --- Desktop Search Interaction ---
+        const dSearchForm = document.getElementById('desktop-search-form');
+        const dSearchBtn = document.getElementById('desktop-search-btn');
+        const dSearchInput = document.getElementById('desktop-search-input');
+        const dSearchClose = document.getElementById('desktop-search-close');
+
+        if (dSearchBtn && dSearchForm && dSearchInput) {
+            const closeDesktopSearch = () => {
+                dSearchForm.classList.remove('w-56', 'bg-gray-50');
+                dSearchForm.classList.add('w-9');
+                dSearchInput.classList.remove('opacity-100', 'pointer-events-auto', 'pl-9');
+                dSearchInput.classList.add('opacity-0', 'pointer-events-none');
+                if(dSearchClose) dSearchClose.classList.add('opacity-0', 'pointer-events-none');
+            };
+
+            dSearchBtn.addEventListener('click', () => {
+                const isExpanded = !dSearchForm.classList.contains('w-9');
+                if (isExpanded) {
+                    if (dSearchInput.value.trim() !== '') {
+                        dSearchForm.submit();
+                    } else {
+                        closeDesktopSearch();
+                    }
+                } else {
+                    dSearchForm.classList.remove('w-9');
+                    dSearchForm.classList.add('w-56', 'bg-gray-50');
+                    dSearchInput.classList.remove('opacity-0', 'pointer-events-none');
+                    dSearchInput.classList.add('opacity-100', 'pointer-events-auto');
+                    dSearchInput.focus();
+                }
+            });
+
+            if (dSearchClose) dSearchClose.addEventListener('click', closeDesktopSearch);
+
+            dSearchInput.addEventListener('blur', () => {
+                setTimeout(() => {
+                    if (dSearchInput.value.trim() === '') closeDesktopSearch();
+                }, 150);
+            });
+            
+            dSearchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && dSearchInput.value.trim() !== '') dSearchForm.submit();
+            });
+        }
+
+        // --- Mobile Off-Canvas Search Panel ---
+        const mSearchTrigger = document.getElementById('mobile-search-trigger');
+        const mSearchPanel = document.getElementById('mobile-search-panel');
+        const mSearchCloseBtn = document.getElementById('close-mobile-search');
+        const mSearchBackdrop = document.getElementById('mobile-search-backdrop');
+        const mSearchInput = document.getElementById('mobile-search-input');
+
+        if (mSearchTrigger && mSearchPanel) {
+            const openMobileSearch = () => {
+                mSearchPanel.classList.remove('-translate-y-full');
+                setTimeout(() => {
+                    mSearchBackdrop.classList.remove('opacity-0');
+                    mSearchInput.focus();
+                }, 50);
+            };
+
+            const closeMobileSearch = () => {
+                mSearchBackdrop.classList.add('opacity-0');
+                mSearchPanel.classList.add('-translate-y-full');
+            };
+
+            mSearchTrigger.addEventListener('click', openMobileSearch);
+            if (mSearchCloseBtn) mSearchCloseBtn.addEventListener('click', closeMobileSearch);
+            if (mSearchBackdrop) {
+                mSearchBackdrop.classList.add('pointer-events-auto');
+                mSearchBackdrop.addEventListener('click', closeMobileSearch);
+            }
+        }
     </script>
     {% block extra_js %}{% endblock %}
 </body>

@@ -11,17 +11,21 @@
             <div class="bg-white rounded-[2.5rem] shadow-xl border border-gray-50 overflow-hidden">
                 <!-- User Glance -->
                 <div class="p-8 text-center bg-gray-50 border-b border-gray-100">
-                    <div class="w-24 h-24 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6 text-accent font-serif text-3xl font-bold border-2 border-accent">
-                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    <div class="w-24 h-24 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6 text-accent font-serif text-3xl font-bold border-2 border-accent overflow-hidden">
+                        {% if buyer.profile_image %}
+                            <img src="{{ buyer.profile_image.url }}" class="w-full h-full object-cover">
+                        {% else %}
+                            {{ buyer.name|first|upper }}
+                        {% endif %}
                     </div>
-                    <h3 class="text-lg font-serif mb-1">{{ user.get_full_name }}</h3>
+                    <h3 class="text-lg font-serif mb-1">{{ buyer.name }}</h3>
                     <p class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Exclusive Member</p>
                 </div>
                 <!-- Menu -->
                 <nav class="p-6">
                     <ul class="space-y-4">
                         <li><a href="{% url 'by_profile' %}" class="flex items-center space-x-4 p-4 rounded-2xl bg-primary text-white text-[11px] uppercase tracking-widest font-bold"><i data-lucide="user" class="w-4 h-4"></i> <span>Profile Details</span></a></li>
-                        <li><a href="{% url 'by_order_history' %}" class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 text-[11px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary transition-all"><i data-lucide="package" class="w-4 h-4"></i> <span>Order History</span></a></li>
+                        <li><a href="{% url 'by_history' %}" class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 text-[11px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary transition-all"><i data-lucide="package" class="w-4 h-4"></i> <span>Order History</span></a></li>
                         <li><a href="{% url 'by_wishlist' %}" class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 text-[11px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary transition-all"><i data-lucide="heart" class="w-4 h-4"></i> <span>Wishlist</span></a></li>
                         <hr class="border-gray-100 mx-2">
                         <li><a href="{% url 'by_logout' %}" class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-red-50 text-[11px] uppercase tracking-widest font-bold text-red-400 transition-all"><i data-lucide="log-out" class="w-4 h-4"></i> <span>Logout</span></a></li>
@@ -31,7 +35,7 @@
         </aside>
 
         <!-- Dashboard Content -->
-        <div class="flex-grow space-y-12">
+        <div class="flex-grow space-y-8 lg:space-y-12 w-full">
             <!-- Messages -->
             {% if messages %}
                 {% for message in messages %}
@@ -42,67 +46,120 @@
             {% endif %}
 
             <!-- Personal Info -->
-            <section class="bg-white p-10 rounded-[2.5rem] shadow-sm border border-gray-50">
-                <h2 class="text-2xl font-serif mb-10">Account Settings</h2>
-                <form action="{% url 'by_profile' %}" method="POST" class="space-y-8">
+            <section class="bg-white p-6 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-gray-50 flex flex-col w-full">
+                <h2 class="text-xl sm:text-2xl font-serif mb-8 sm:mb-10">Account Settings</h2>
+                <form action="{% url 'by_update_profile' %}" method="POST" enctype="multipart/form-data" class="space-y-8 w-full">
                     {% csrf_token %}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div>
-                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">First Name</label>
-                            <input type="text" name="first_name" value="{{ user.first_name }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                    
+                    <!-- Profile Image Upload Form Element -->
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-6 pb-6 border-b border-gray-50">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden border-2 border-gray-100">
+                            {% if buyer.profile_image %}
+                                <img src="{{ buyer.profile_image.url }}" class="w-full h-full object-cover" id="avatar-preview">
+                            {% else %}
+                                <span class="text-2xl font-serif text-accent font-bold" id="avatar-placeholder">{{ buyer.name|first|upper }}</span>
+                                <img src="" class="w-full h-full object-cover hidden" id="avatar-preview">
+                            {% endif %}
                         </div>
                         <div>
-                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Last Name</label>
-                            <input type="text" name="last_name" value="{{ user.last_name }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Profile Picture</label>
+                            <input type="file" name="profile_image" id="profile_image_input" accept="image/*" class="hidden" onchange="previewAvatar(event)">
+                            <button type="button" onclick="document.getElementById('profile_image_input').click()" class="bg-primary text-white px-6 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest hover:bg-accent transition-all cursor-pointer shadow-sm">
+                                Upload Photo
+                            </button>
+                            <p class="text-[9px] text-gray-400 mt-2 font-medium">Recommended: High quality square image (JPG/PNG).</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Full Name</label>
+                            <input type="text" name="name" value="{{ buyer.name }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent" disabled readonly>
+                            <p class="text-[9px] text-gray-400 mt-2">Locked by system</p>
+                        </div>
                         <div>
                             <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Email Address</label>
-                            <input type="email" name="email" value="{{ user.email }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                            <input type="email" name="email" value="{{ buyer.email }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent" disabled readonly>
+                            <p class="text-[9px] text-gray-400 mt-2">Locked by system</p>
                         </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
                         <div>
                             <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Phone</label>
-                            <input type="text" name="phone_number" value="{{ user.phone_number|default:'' }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                            <input type="text" name="phone" value="{{ buyer.phone|default:'' }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Gender</label>
+                            <select name="gender" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                                <option value="">Select Gender</option>
+                                <option value="Male" {% if buyer.gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if buyer.gender == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if buyer.gender == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
                         </div>
                     </div>
-                    <div class="md:col-span-2">
+                    <div>
                          <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Default Delivery Address</label>
-                         <textarea name="address" rows="3" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">{{ user.address|default:'' }}</textarea>
+                         <textarea name="address" rows="3" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">{{ buyer.address|default:'' }}</textarea>
                     </div>
-                    <div class="grid grid-cols-2 gap-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
                         <div>
                             <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">City</label>
-                            <input type="text" name="city" value="{{ user.city|default:'' }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                            <input type="text" name="city" value="{{ buyer.city|default:'' }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">State</label>
+                            <input type="text" name="state" value="{{ buyer.state|default:'' }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
                         </div>
                         <div>
                             <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Pincode</label>
-                            <input type="text" name="pincode" value="{{ user.pincode|default:'' }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                            <input type="text" name="pincode" value="{{ buyer.pincode|default:'' }}" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
                         </div>
                     </div>
-                    <button type="submit" name="update_info" class="bg-primary text-white px-10 py-4 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all">Update Information</button>
+                    <button type="submit" class="w-full sm:w-auto bg-primary text-white px-10 py-4 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all shadow-md">Update Information</button>
                 </form>
             </section>
 
-            <!-- Password -->
-            <section class="bg-white p-10 rounded-[2.5rem] shadow-sm border border-gray-50">
-                <h2 class="text-2xl font-serif mb-10">Security</h2>
-                <form action="{% url 'by_profile' %}" method="POST" class="space-y-8">
+            <!-- Security Section -->
+            <section class="bg-white p-6 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-gray-50 w-full">
+                <h2 class="text-xl sm:text-2xl font-serif mb-8 sm:mb-10">Security Settings</h2>
+                <form action="{% url 'by_update_profile' %}" method="POST" class="space-y-8 shrink-0 w-full flex flex-col">
                     {% csrf_token %}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                         <div>
                             <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">New Password</label>
-                            <input type="password" name="new_password" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                            <input type="password" name="new_password" required placeholder="Enter new securely" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
                         </div>
                         <div>
                             <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Confirm Password</label>
-                            <input type="password" name="confirm_password" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
+                            <input type="password" name="confirm_password" required placeholder="Repeat new password" class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 text-sm outline-none focus:ring-1 focus:ring-accent">
                         </div>
                     </div>
-                    <button type="submit" name="change_password" class="bg-secondary text-white px-10 py-4 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-primary transition-all">Change Password</button>
+                    <button type="submit" class="w-full sm:w-auto bg-primary text-white px-10 py-4 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all shadow-md mt-6 self-start">Change Password</button>
                 </form>
             </section>
         </div>
     </div>
 </main>
+
+<script>
+    function previewAvatar(event) {
+        const input = event.target;
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('avatar-preview');
+                const placeholder = document.getElementById('avatar-placeholder');
+                
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+                
+                if (placeholder) {
+                    placeholder.classList.add('hidden');
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
 {% endblock buyer_content %}

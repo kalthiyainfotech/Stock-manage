@@ -70,7 +70,9 @@ def _resolve_shop_image_url(product, variant=None):
 
 def by_register(request):
     if request.method == "POST":
-        name = request.POST.get("name")
+        first_name = request.POST.get("first_name")
+        last_name = request.POST.get("last_name")
+        name = f"{first_name} {last_name}".strip()
         email = request.POST.get("email")
         password = request.POST.get("password")
 
@@ -142,28 +144,41 @@ def by_index(request):
             'image_url': image_url
         })
 
-    # Fetch 4 random products for "The Seasonal Edit" section
-    # We get variants to have access to specific prices and images
-    unique_product_ids = Product.objects.filter(status=True).values_list('id', flat=True)
-    random_ids = random.sample(list(unique_product_ids), min(len(unique_product_ids), 4))
+    # Fetch top high-price products, one from each category (Seasonal Edit)
+    categories = Category.objects.all()
+    top_per_category = []
+    
+    for cat in categories:
+        # Get highest priced variant in this category
+        best_v = ProductVariant.objects.filter(
+            product__brand__subcetegory__category=cat,
+            product__status=True
+        ).select_related(
+            'product', 'color', 'size',
+            'product__brand__subcetegory',
+            'product__brand__subcetegory__category'
+        ).order_by('-price').first()
+        
+        if best_v:
+            top_per_category.append(best_v)
+            
+    # Sort these candidates by price descending and take top 4
+    top_per_category.sort(key=lambda x: x.price, reverse=True)
+    selected_variants = top_per_category[:4]
     
     trending_products = []
-    for pid in random_ids:
-        variant = ProductVariant.objects.filter(product_id=pid).select_related('product', 'color', 'size').first()
-        if variant:
-            variant.calculated_image_url = _resolve_shop_image_url(variant.product, variant)
-            # Add category/subcategory info for subtitle
-            try:
-                sub_name = variant.product.brand.subcetegory.name
-                color_name = variant.color.name
-                # Hide if it looks like a hex code (e.g. #FFFFFF)
-                if color_name.startswith('#'):
-                    variant.category_info = sub_name
-                else:
-                    variant.category_info = f"{sub_name} · {color_name}"
-            except Exception:
-                variant.category_info = "Luxury Selection"
-            trending_products.append(variant)
+    for variant in selected_variants:
+        variant.calculated_image_url = _resolve_shop_image_url(variant.product, variant)
+        try:
+            sub_name = variant.product.brand.subcetegory.name
+            color_name = variant.color.name
+            if color_name.startswith('#'):
+                variant.category_info = sub_name
+            else:
+                variant.category_info = f"{sub_name} · {color_name}"
+        except Exception:
+            variant.category_info = variant.product.brand.subcetegory.category.name if hasattr(variant.product.brand.subcetegory, 'category') else "Luxury Selection"
+        trending_products.append(variant)
 
     # Fetch T-shirt products for the new Showcase Slider
     tshirt_products = list(Product.objects.filter(
@@ -189,6 +204,8 @@ def by_index(request):
                     tshirt_showcase.append({
                         'product_id': p.id,
                         'variant_id': v.id,
+                        'product_slug': p.slug,
+                        'variant_uid': v.uid,
                         'name': p.name,
                         'color_name': color_name,
                         'price': v.price,
@@ -196,18 +213,67 @@ def by_index(request):
                         'type': 'primary'
                     })
 
+    # Fetch products for the marquee slider
+    all_variants = ProductVariant.objects.select_related('product').filter(product__status=True, stock__gt=0).order_by('-id')
+    marquee_products = []
+    seen_products = set()
+    for v in all_variants:
+        if v.product_id not in seen_products:
+            img_url = _resolve_shop_image_url(v.product, v)
+            if img_url:
+                marquee_products.append({
+                    'variant_id': v.id,
+                    'product_slug': v.product.slug,
+                    'variant_uid': v.uid,
+                    'image_url': img_url
+                })
+                seen_products.add(v.product_id)
+        if len(marquee_products) >= 12:
+            break
+
+    blogs = Blogs.objects.all().order_by('-date')[:3]
+
     return render(request,'by_index.html', {
         'home_categories': cards,
         'sliders': sliders,
         'trending_products': trending_products,
-        'tshirt_showcase': tshirt_showcase
+        'tshirt_showcase': tshirt_showcase,
+        'marquee_products': marquee_products,
+        'blogs': blogs
     })
 
 @never_cache
 def by_blog(request):
-    blogs = Blogs.objects.all().order_by('-id')
+    from admin_panel.models import Blogs
+    # Basic search
+    q = request.GET.get('q', '').strip()
+    blogs_qs = Blogs.objects.all().order_by('-date')
+    
+    if q:
+        blogs_qs = blogs_qs.filter(
+            Q(title__icontains=q) | 
+            Q(des__icontains=q) | 
+            Q(by__icontains=q)
+        )
+    
     return render(request, 'by_blog.html', {
-        'blogs': blogs,
+        'blog_list': blogs_qs,
+        'q': q
+    })
+
+@never_cache
+def by_blog_detail(request, blog_id):
+    from admin_panel.models import Blogs
+    try:
+        blog = Blogs.objects.get(id=blog_id)
+        # Fetch 2 other recent blogs as suggestions
+        other_blogs = Blogs.objects.exclude(id=blog_id).order_by('-date')[:2]
+    except Blogs.DoesNotExist:
+        return redirect('by_blog')
+    
+    return render(request, 'by_blog_detail.html', {
+        'blog': blog,
+        'other_blogs': other_blogs
     })
 
 @never_cache
@@ -215,7 +281,7 @@ def by_home(request):
     return render(request, 'by_home.html')
 
 @never_cache
-def by_product(request, variant_id):
+def by_product(request, product_slug, variant_uid):
     try:
         variant = ProductVariant.objects.select_related(
             'product',
@@ -224,7 +290,7 @@ def by_product(request, variant_id):
             'product__brand__subcetegory__category',
             'color',
             'size'  
-        ).get(id=variant_id, product__status=True)
+        ).get(uid=variant_uid, product__slug=product_slug, product__status=True)
     except ProductVariant.DoesNotExist:
         return redirect('by_shop')
     product = variant.product
@@ -254,13 +320,19 @@ def by_product(request, variant_id):
         n = (entry.get('name') or '').strip().lower()
         return bool(n) and n != 'default'
 
+    def _valid_size_entry(entry):
+        n = (entry.get('name') or '').strip().lower()
+        return bool(n) and n not in ['default', 'none', '-', '']
+
     visible_colors = {cid: c for cid, c in colors.items() if _valid_color_entry(c)}
+    visible_sizes = {sid: s for sid, s in sizes.items() if _valid_size_entry(s)}
 
     from admin_panel.models import VariantImage
     
     gallery_annotated = []
-    # Add Product generic gallery mapped to all colors as fallback
-    all_cids = list(visible_colors.keys())
+    # Add Product generic gallery mapped to all variant colors as fallback
+    # We use all variant colors (even those named 'default') for internal mapping
+    all_cids = list(colors.keys())
     
     seen_urls = {} # url -> entry in gallery_annotated
 
@@ -363,7 +435,8 @@ def by_product(request, variant_id):
             pass
     
     # Optional backward-compatible dictionary depending on template structure
-    images_by_color = {cid: [] for cid in visible_colors.keys()}
+    # Use all cids here to ensure JS doesn't break for single/default variants
+    images_by_color = {cid: [] for cid in colors.keys()}
     for item in gallery_annotated:
         for cid in item.get('color_ids', []):
             if cid in images_by_color:
@@ -403,7 +476,14 @@ def by_product(request, variant_id):
 
     # Fetch Reviews
     from .models import ProductReview
+    from django.db.models import Avg
     reviews = ProductReview.objects.filter(variant__product=product).select_related('buyer')
+    avg_rating_dict = reviews.aggregate(Avg('rating'))
+    avg_rating = avg_rating_dict['rating__avg']
+    if avg_rating:
+        avg_rating = round(avg_rating, 1)
+    else:
+        avg_rating = 0
     
     # Check if current user can review (must have purchased the product and not reviewed yet)
     can_review = False
@@ -423,7 +503,7 @@ def by_product(request, variant_id):
         'product': product,
         'gallery': gallery,
         'colors': visible_colors.values(),
-        'sizes': sizes.values(),
+        'sizes': visible_sizes.values(),
         'specs': specs,
         'discount_percent': discount_percent,
         'variants_info': variants_info,
@@ -433,6 +513,7 @@ def by_product(request, variant_id):
         'initial_main_image_url': initial_main_image_url,
         'related_products': related_variants,
         'reviews': reviews,
+        'avg_rating': avg_rating,
         'can_review': can_review,
     }
     return render(request, 'by_product.html', context)
@@ -448,8 +529,16 @@ def add_review(request, variant_id):
         
         try:
             variant = ProductVariant.objects.get(id=variant_id)
-            # Check if already reviewed for this product
-            if ProductReview.objects.filter(buyer_id=buyer_id, variant__product=variant.product).exists():
+            
+            has_purchased = OrderItem.objects.filter(
+                order__buyer_id=buyer_id, 
+                variant__product=variant.product,
+                order__status='delivered'
+            ).exists()
+            
+            if not has_purchased:
+                messages.error(request, "You can only review items that have been successfully delivered to you.")
+            elif ProductReview.objects.filter(buyer_id=buyer_id, variant__product=variant.product).exists():
                 messages.error(request, "You have already reviewed this product.")
             else:
                 ProductReview.objects.create(
@@ -499,7 +588,7 @@ def by_shop(request):
         'product__brand',
         'product__brand__subcetegory',
         'product__brand__subcetegory__category'
-    ).filter(
+    ).prefetch_related('specs').filter(
         id__in=unique_variant_ids
     ).order_by('-id')
 
@@ -507,58 +596,100 @@ def by_shop(request):
     price_max = base_qs.order_by('-price').values_list('price', flat=True).first() or 0
 
     category_id = request.GET.get('category')
-    if category_id == 'None':
-        category_id = None
+    subcategory_id = request.GET.get('subcategory')
+    if category_id == 'None': category_id = None
+    if subcategory_id == 'None': subcategory_id = None
+    
     q = (request.GET.get('q') or '').strip()
     min_price = request.GET.get('min')
     max_price = request.GET.get('max')
+    colors_selected = request.GET.getlist('colors')
+    sizes_selected = request.GET.getlist('sizes')
     brands_selected = request.GET.getlist('brands')
     sort = request.GET.get('sort') or 'recommended'
 
     qs = base_qs
-    if category_id:
-        qs = qs.filter(product__brand__subcetegory__category_id=category_id)
-        price_min = qs.order_by('price').values_list('price', flat=True).first() or price_min
-        price_max = qs.order_by('-price').values_list('price', flat=True).first() or price_max
+    
+    # 1. Search
     if q:
         qs = qs.filter(
             Q(product__name__icontains=q) |
-            Q(product__brand__name__icontains=q)
+            Q(product__brand__name__icontains=q) |
+            Q(product__brand__subcetegory__name__icontains=q) |
+            Q(product__brand__subcetegory__category__name__icontains=q)
         )
+    
+    # 2. Category
+    if category_id:
+        qs = qs.filter(product__brand__subcetegory__category_id=category_id)
+        
+    # 3. Subcategory
+    if subcategory_id:
+        qs = qs.filter(product__brand__subcetegory__name=subcategory_id)
+        
+    # 4. Brand
+    if brands_selected:
+        qs = qs.filter(product__brand__name__in=brands_selected)
+
+    # 5. Size
+    if sizes_selected:
+        qs = qs.filter(size__id__in=sizes_selected)
+    
+    # 6. Price
     if min_price:
         try:
             qs = qs.filter(price__gte=float(min_price))
-        except ValueError:
-            pass
+        except ValueError: pass
     if max_price:
         try:
             qs = qs.filter(price__lte=float(max_price))
-        except ValueError:
-            pass
-    if brands_selected:
-        qs = qs.filter(product__brand__id__in=brands_selected)
+        except ValueError: pass
 
-    raw_categories = list(base_qs.values('product__brand__subcetegory__category__id', 'product__brand__subcetegory__category__name').distinct())
-    seen_cat_names = set()
+    # Context Data for Sidebar
+    # Categories (Deduplicate by Name)
+    raw_categories = base_qs.order_by().values('product__brand__subcetegory__category__id', 'product__brand__subcetegory__category__name').distinct()
     categories = []
+    seen_cat_names = set()
     for c in raw_categories:
-        cn = (c.get('product__brand__subcetegory__category__name') or '').strip().lower()
-        if cn in seen_cat_names:
-            continue
-        seen_cat_names.add(cn)
-        categories.append({
-            'id': c.get('product__brand__subcetegory__category__id'),
-            'name': c.get('product__brand__subcetegory__category__name')
-        })
-    raw_brands = list(qs.values('product__brand__id', 'product__brand__name').distinct())
-    seen_names = set()
-    brands = []
-    for b in raw_brands:
-        n = (b.get('product__brand__name') or '').strip().lower()
-        if n in seen_names:
-            continue
-        seen_names.add(n)
-        brands.append(b)
+        name = (c.get('product__brand__subcetegory__category__name') or '').strip()
+        if name and name not in seen_cat_names:
+            seen_cat_names.add(name)
+            categories.append({'id': c['product__brand__subcetegory__category__id'], 'name': name})
+
+    # Subcategories (Deduplicated by Name)
+    sub_qs = base_qs.order_by()
+    if category_id:
+        sub_qs = sub_qs.filter(product__brand__subcetegory__category_id=category_id)
+    raw_subcats = sub_qs.values_list('product__brand__subcetegory__name', flat=True).distinct()
+    subcategories = sorted(list(set(s.strip() for s in raw_subcats if s)))
+
+    # Brands (Deduplicated by Name)
+    brand_qs = base_qs.order_by()
+    if subcategory_id:
+        # If user picked a subcategory name, filter brands by that name
+        brand_qs = brand_qs.filter(product__brand__subcetegory__name=subcategory_id)
+    elif category_id:
+        brand_qs = brand_qs.filter(product__brand__subcetegory__category_id=category_id)
+    raw_brands = brand_qs.values_list('product__brand__name', flat=True).distinct()
+    brands = sorted(list(set(b.strip() for b in raw_brands if b)))
+
+    # Sizes (Conditional Visibility: only if Category or Subcategory is selected)
+    # Filter available sizes by the selected Category and Subcategory to show only relevant options
+    sizes_list = []
+    if category_id or subcategory_id:
+        size_qs = base_qs.order_by()
+        if category_id:
+            size_qs = size_qs.filter(product__brand__subcetegory__category_id=category_id)
+        if subcategory_id:
+            size_qs = size_qs.filter(product__brand__subcetegory__name=subcategory_id)
+            
+        available_sizes = list(size_qs.values('size__id', 'size__name').distinct())
+        for s in available_sizes:
+            if s['size__id']:
+                name = (s['size__name'] or '').strip().lower()
+                # Do not show "Default" or placeholder sizes
+                if name not in ['default', 'none', '', 'standard']:
+                    sizes_list.append({'id': s['size__id'], 'name': s['size__name']})
 
     sales_sub = Subquery(
         OrderItem.objects.filter(variant_id=OuterRef('pk'))
@@ -590,18 +721,37 @@ def by_shop(request):
 
     for item in page_obj:
         item.calculated_image_url = _resolve_shop_image_url(item.product, item)
+        if item.product.base_price > item.price:
+            item.discount_amt = item.product.base_price - item.price
+            item.discount_pct = int(round(((item.product.base_price - item.price) / item.product.base_price) * 100))
+        else:
+            item.discount_amt = 0
+            item.discount_pct = 0
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return render(request, 'partials/by_product_list.html', {
+            'page_obj': page_obj,
+            'paginator': paginator,
+            'total': qs.count(),
+            'wishlist_ids': wishlist_ids,
+            'best_ids': best_ids
+        })
 
     return render(request, 'by_shop.html', {
         'page_obj': page_obj,
         'paginator': paginator,
         'total': qs.count(),
         'categories': categories,
+        'subcategories': subcategories,
         'brands': brands,
         'brands_selected': brands_selected,
+        'sizes_list': sizes_list,
+        'sizes_selected': sizes_selected,
         'sort': sort,
         'best_ids': best_ids,
         'wishlist_ids': wishlist_ids,
         'selected_category': category_id,
+        'selected_subcategory': subcategory_id,
         'q': q,
         'price_min': price_min,
         'price_max': price_max,
@@ -793,7 +943,8 @@ def by_wishlist(request):
         "variant__product__brand"
     ).filter(buyer=buyer).order_by("-added_at")
     return render(request, "by_wishlist.html", {
-        "wishlist_items": items
+        "wishlist_items": items,
+        "buyer": buyer
     })
 
 @never_cache
@@ -1191,7 +1342,8 @@ def by_history(request):
     }
     return render(request, 'by_history.html', {
         "orders": orders,
-        "status_counts": status_counts
+        "status_counts": status_counts,
+        "buyer": buyer
     })
 
 @never_cache
@@ -1357,8 +1509,18 @@ def by_update_profile(request):
     if profile_image:
         buyer.profile_image = profile_image
         
+    new_password = request.POST.get("new_password", "").strip()
+    confirm_password = request.POST.get("confirm_password", "").strip()
+    if new_password and confirm_password:
+        if new_password == confirm_password:
+            buyer.password = make_password(new_password)
+            messages.success(request, "Password changed successfully.", extra_tags="buyer")
+        else:
+            messages.error(request, "Passwords do not match.", extra_tags="buyer")
+
     buyer.save()
-    messages.success(request, "Profile updated successfully.", extra_tags="buyer")
+    if not new_password:
+        messages.success(request, "Profile updated successfully.", extra_tags="buyer")
     return redirect("by_profile")
 
 @never_cache

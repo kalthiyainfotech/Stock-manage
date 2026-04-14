@@ -59,6 +59,7 @@ def auth_dashboard(request):
     recent_contacts = Contact.objects.order_by('-created_at')[:5]
     categories = Category.objects.all().order_by('name')
     subcategories = Subcetegory.objects.select_related('category').order_by('category__name', 'name')
+    brands = Brand.objects.select_related('subcetegory', 'subcetegory__category').all().order_by('-id')
 
     # Data for Charts
     # 1. Sales by Category
@@ -98,6 +99,7 @@ def auth_dashboard(request):
             for s in monthly_sales_data
         ], cls=DjangoJSONEncoder),
         'top_products_json': json.dumps(list(top_selling_products), cls=DjangoJSONEncoder),
+        'brands': brands,
     }
 
     return render(request, 'auth_dashboard.html', context)
@@ -112,6 +114,27 @@ def delete_category(request, id):
 @login_required(login_url='auth_login')
 def delete_subcategory(request, id):
     Subcetegory.objects.filter(id=id).delete()
+    return redirect('auth_dashboard')
+
+@never_cache
+@login_required(login_url='auth_login')
+def auth_brands(request):
+    brand_list = Brand.objects.select_related('subcetegory', 'subcetegory__category').all().order_by('-id')
+    paginator = Paginator(brand_list, 10)
+    page_number = request.GET.get('page')
+    brands = paginator.get_page(page_number)
+    return render(request, 'auth_brands.html', {'brands': brands})
+
+@never_cache
+@login_required(login_url='auth_login')
+def delete_brand(request, id):
+    Brand.objects.filter(id=id).delete()
+    return redirect('auth_brands')
+
+@never_cache
+@login_required(login_url='auth_login')
+def delete_brand(request, id):
+    Brand.objects.filter(id=id).delete()
     return redirect('auth_dashboard')
 
 @never_cache
@@ -935,135 +958,118 @@ def edit_inventory(request, id):
         product.base_price = request.POST.get('price') or 0
         product.save()
 
+        # Fetch all variant fields from POST
         color_names = request.POST.getlist('variant_color')
         size_names = request.POST.getlist('variant_size')
         price_vals = request.POST.getlist('variant_price')
         stock_vals = request.POST.getlist('variant_stock')
         scent_vals = request.POST.getlist('variant_scent_name')
         desc_vals = request.POST.getlist('variant_description')
-
-        # Fallback to single fields if variant_color list is empty
-        color_name = (color_names[0] if color_names else request.POST.get('color', '')).strip()
-        size_name = (size_names[0] if size_names else request.POST.get('size', '')).strip()
-        price_val = (price_vals[0] if price_vals else request.POST.get('price')) or 0
-        stock_val = (stock_vals[0] if stock_vals else request.POST.get('stock')) or 0
-        scent_val = (scent_vals[0] if scent_vals else request.POST.get('scent_name')) or ''
-        desc_val = (desc_vals[0] if desc_vals else request.POST.get('description')) or ''
-
-        if not color_name:
-            color_name = 'Default'
-        color, _ = Color.objects.get_or_create(
-            name=color_name
-        )
-
-        if not size_name:
-            size_name = 'Default'
-        size, _ = Size.objects.get_or_create(
-            name=size_name
-        )
-
-        inventory.product = product
-        inventory.color = color
-        inventory.size = size
-        inventory.price = price_val
-        inventory.stock = stock_val
-        inventory.scent_name = scent_val
-        inventory.description = desc_val
-        inventory.sku = f"{product.id}-{color.id}-{size.id}"
-        inventory.save()
-        
-        indexes = request.POST.getlist('variant_index')
-        idx = indexes[0] if indexes else 0
-        
-        # 1. Handle Main Image Deletion/Update
-        delete_main = request.POST.get(f'delete_variant_main_{idx}') == 'true'
-        v_image = request.FILES.get(f'variant_image_{idx}')
-        
-        if v_image:
-            # New image uploaded - update and save
-            inventory.image = v_image
-            inventory.save()
-            # If product has no image, use the edited variant's image as default
-            if not product.image:
-                product.image = v_image
-                product.save()
-        elif delete_main:
-            # Explicit delete requested
-            if inventory.image:
-                # Permanent deletion from disk (optional but requested "permanently")
-                inventory.image.delete(save=False)
-                inventory.image = None
-                inventory.save()
-
-        # 2. Sync image color-wise
-        color_variants = ProductVariant.objects.filter(
-            product=product,
-            color=color
-        ).exclude(id=inventory.id)
-        
-        for v in color_variants:
-            # Sync main image
-            v.image = inventory.image
-            v.save()
-            
-        # 3. Handle Gallery Deletions
-        delete_gallery_urls = request.POST.getlist(f'delete_variant_gallery_{idx}')
-        import os
-        for url in delete_gallery_urls:
-            if url:
-                # Find the VariantImage by filename comparison for robustness
-                target_filename = os.path.basename(url.split('?')[0])
-                for vi in VariantImage.objects.filter(variant=inventory):
-                    if vi.image:
-                        vi_filename = os.path.basename(vi.image.name)
-                        if vi_filename == target_filename or url.endswith(vi.image.url):
-                            vi.image.delete(save=False)
-                            vi.delete()
-                            break
-            
-        # 4. Handle Gallery Additions
-        v_galleries = request.FILES.getlist(f'variant_gallery_{idx}')
-        new_gallery_added = False
-        for gi in v_galleries:
-            if gi:
-                VariantImage.objects.create(variant=inventory, image=gi)
-                new_gallery_added = True
-
-        # 5. Sync gallery color-wise
-        if delete_gallery_urls or new_gallery_added:
-            source_gallery = list(VariantImage.objects.filter(variant=inventory))
-            for v in color_variants:
-                # Clear target gallery
-                # Important: delete files only if they are not the ones we just kept
-                VariantImage.objects.filter(variant=v).delete()
-                for source_img in source_gallery:
-                    # Point to the same file
-                    VariantImage.objects.create(variant=v, image=source_img.image.name)
-
-        spec_names = request.POST.getlist('spec_name')
-        spec_values = request.POST.getlist('spec_value')
-        VariantSpec.objects.filter(variant=inventory).delete()
-        for name, value in zip(spec_names, spec_values):
-            name = (name or '').strip()
-            value = (value or '').strip()
-            if name and value:
-                VariantSpec.objects.create(variant=inventory, name=name, value=value)
+        variant_indexes = request.POST.getlist('variant_index')
 
         layer = get_channel_layer()
-        if layer:
-            payload = {
-                "id": inventory.id,
-                "product_name": product.name,
-                "brand_name": product.brand.name,
-                "category_name": product.brand.subcetegory.category.name,
-                "price": float(inventory.price),
-                "stock": inventory.stock,
-                "image_url": inventory.image.url if inventory.image else None,
-            }
-            async_to_sync(layer.group_send)("inventory", {
-                "type": "inventory_updated",
-                "inventory": payload,
-            })
+
+        # Process all variant rows from the form
+        for i in range(len(color_names)):
+            c_name = color_names[i].strip() or 'Default'
+            s_name = size_names[i].strip() if i < len(size_names) else 'Default'
+            s_name = s_name or 'Default'
+            p_val = price_vals[i] if i < len(price_vals) and price_vals[i] else 0
+            st_val = stock_vals[i] if i < len(stock_vals) and stock_vals[i] else 0
+            sc_val = scent_vals[i] if i < len(scent_vals) else ''
+            d_val = desc_vals[i] if i < len(desc_vals) else ''
+            
+            color_obj, _ = Color.objects.get_or_create(name=c_name)
+            size_obj, _ = Size.objects.get_or_create(name=s_name)
+            
+            # Identify variant to update/create
+            # The first row (i=0) is usually the one being explicitly edited via URL ID
+            if i == 0:
+                curr_v = inventory
+                curr_v.color = color_obj
+                curr_v.size = size_obj
+                curr_v.price = p_val
+                curr_v.stock = st_val
+                curr_v.scent_name = sc_val
+                curr_v.description = d_val
+                curr_v.sku = f"{product.id}-{color_obj.id}-{size_obj.id}"
+                curr_v.save()
+            else:
+                # For additional rows added in the modal during an "Edit" session
+                curr_v, created = ProductVariant.objects.get_or_create(
+                    product=product,
+                    color=color_obj,
+                    size=size_obj,
+                    defaults={
+                        'price': p_val,
+                        'stock': st_val,
+                        'sku': f"{product.id}-{color_obj.id}-{size_obj.id}",
+                        'scent_name': sc_val,
+                        'description': d_val
+                    }
+                )
+                if not created:
+                    curr_v.price = p_val
+                    curr_v.stock = st_val
+                    curr_v.scent_name = sc_val
+                    curr_v.description = d_val
+                    curr_v.save()
+
+            # Handle Media for this variant
+            row_idx = variant_indexes[i] if i < len(variant_indexes) else i
+            v_image = request.FILES.get(f'variant_image_{row_idx}')
+            delete_main = request.POST.get(f'delete_variant_main_{row_idx}') == 'true'
+
+            if v_image:
+                curr_v.image = v_image
+                curr_v.save()
+                if not product.image:
+                    product.image = v_image
+                    product.save()
+            elif delete_main:
+                if curr_v.image:
+                    curr_v.image.delete(save=False)
+                    curr_v.image = None
+                    curr_v.save()
+
+            # Gallery additions
+            v_galleries = request.FILES.getlist(f'variant_gallery_{row_idx}')
+            for gi in v_galleries:
+                if gi:
+                    VariantImage.objects.create(variant=curr_v, image=gi)
+
+            # Gallery deletions (existing images)
+            del_urls = request.POST.getlist(f'delete_variant_gallery_{row_idx}')
+            for du in del_urls:
+                if du:
+                    fname = du.split('/')[-1].split('?')[0]
+                    vimg = VariantImage.objects.filter(variant=curr_v, image__icontains=fname).first()
+                    if vimg:
+                        vimg.image.delete(save=False)
+                        vimg.delete()
+
+            # Specs for this variant
+            spec_names = request.POST.getlist('spec_name')
+            spec_values = request.POST.getlist('spec_value')
+            VariantSpec.objects.filter(variant=curr_v).delete()
+            for s_n, s_v in zip(spec_names, spec_values):
+                if (s_n or '').strip() and (s_v or '').strip():
+                    VariantSpec.objects.create(variant=curr_v, name=s_n.strip(), value=s_v.strip())
+
+            # Notify WebSocket
+            if layer:
+                payload = {
+                    "id": curr_v.id,
+                    "product_name": product.name,
+                    "color_name": color_obj.name,
+                    "price": float(curr_v.price),
+                    "stock": curr_v.stock,
+                    "image_url": curr_v.image.url if curr_v.image else None,
+                }
+                async_to_sync(layer.group_send)("inventory", {
+                    "type": "inventory_updated",
+                    "inventory": payload,
+                })
 
         messages.success(request, "Inventory updated successfully")
         return redirect('auth_inventory')

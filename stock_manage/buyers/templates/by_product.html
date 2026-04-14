@@ -7,7 +7,17 @@
 <style>
     .qty-selector input::-webkit-outer-spin-button,
     .qty-selector input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .thumbnail-active { opacity: 1 !important; border: 1px solid #c5a059; }
+    .thumbnail-item { transition: all 0.3s ease; }
+    .thumbnail-item.active { border-color: #c5a059; opacity: 1; transform: scale(1.05); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .gallery-container { height: auto; }
+    .main-display-container { height: 450px; }
+    @media (min-width: 768px) { 
+        .gallery-container { height: 500px; } 
+        .main-display-container { height: auto; }
+    }
+    @media (min-width: 1024px) { .gallery-container { height: 600px; } }
 </style>
 {% endblock %}
 
@@ -24,24 +34,29 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
         <!-- Product Gallery -->
-        <div class="space-y-4">
-            <div class="swiper mainProductSwiper rounded-2xl overflow-hidden shadow-xl bg-white">
-                <div class="swiper-wrapper" id="main-gallery-wrapper">
-                    {% for img_obj in gallery_annotated %}
-                    <div class="swiper-slide aspect-[4/5] color-slide" data-color-ids="{{ img_obj.color_ids|join:',' }}">
-                        <img src="{{ img_obj.url }}" class="w-full h-full object-cover">
-                    </div>
-                    {% endfor %}
-                </div>
+        <div class="flex flex-col-reverse md:flex-row gap-4 md:gap-6 gallery-container">
+            <!-- Left/Bottom Thumbnails -->
+            <div class="w-full md:w-20 lg:w-24 flex-shrink-0 flex flex-row md:flex-col gap-3 md:gap-4 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto no-scrollbar py-2 md:py-2 snap-x" id="thumb-container">
+                <!-- Thumbnails will be injected by JS -->
             </div>
-            <!-- Thumbnails -->
-            <div class="swiper thumbSwiper h-24 swiper-thumbnail">
-                <div class="swiper-wrapper" id="thumb-gallery-wrapper">
-                    {% for img_obj in gallery_annotated %}
-                    <div class="swiper-slide cursor-pointer opacity-50 transition-opacity hover:opacity-100 rounded-lg overflow-hidden color-thumb" data-color-ids="{{ img_obj.color_ids|join:',' }}">
-                        <img src="{{ img_obj.url }}" class="w-full h-full object-cover">
-                    </div>
-                    {% endfor %}
+            
+            <!-- Main Display -->
+            <div class="main-display-container w-full md:flex-grow relative bg-gray-50 rounded-2xl md:rounded-3xl overflow-hidden shadow-sm border border-gray-100 group">
+                <div class="w-full h-full flex items-center justify-center p-4 lg:p-8">
+                    <img id="main-product-image" src="{{ initial_main_image_url }}" class="max-w-full max-h-full object-contain transition-all duration-500 transform scale-100 group-hover:scale-105" alt="{{ product.name }}">
+                </div>
+                
+                <!-- Navigation Arrows -->
+                <button type="button" onclick="navigateImage(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 p-3 rounded-full shadow-lg hover:bg-white transition-all opacity-0 group-hover:opacity-100 z-10">
+                    <i data-lucide="chevron-left" class="w-5 h-5 text-primary"></i>
+                </button>
+                <button type="button" onclick="navigateImage(1)" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 p-3 rounded-full shadow-lg hover:bg-white transition-all opacity-0 group-hover:opacity-100 z-10">
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-primary"></i>
+                </button>
+                
+                <!-- Image Counter -->
+                <div class="absolute bottom-4 right-4 md:bottom-6 md:right-8 bg-black/50 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase">
+                    <span id="img-current">1</span> / <span id="img-total">1</span>
                 </div>
             </div>
         </div>
@@ -56,13 +71,15 @@
                         <p class="text-sm text-gray-400 line-through">₹{{ product.base_price }}</p>
                     {% endif %}
                 </div>
-                <div class="flex items-center space-x-1">
-                    <i data-lucide="star" class="w-4 h-4 fill-accent text-accent"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-accent text-accent"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-accent text-accent"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-accent text-accent"></i>
-                    <i data-lucide="star" class="w-4 h-4 text-gray-300"></i>
-                    <span class="text-gray-400 ml-2">({{ reviews.count }} Reviews)</span>
+                <div class="flex items-center space-x-1" title="{{ avg_rating }} out of 5 stars">
+                    {% for i in "12345" %}
+                        {% if avg_rating >= forloop.counter %}
+                            <i data-lucide="star" class="w-4 h-4 fill-accent text-accent"></i>
+                        {% else %}
+                            <i data-lucide="star" class="w-4 h-4 text-gray-300"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="text-gray-400 ml-2 text-xs font-bold">({{ avg_rating }} / 5.0) &nbsp;&bull;&nbsp; {{ reviews.count|default:"0" }} Reviews</span>
                 </div>
             </div>
             
@@ -73,7 +90,7 @@
                 {% csrf_token %}
                 <div class="space-y-10 mb-12">
                     <!-- Colors -->
-                    {% if colors %}
+                    {% if colors|length > 1 %}
                     <div>
                         <span class="block text-[10px] uppercase tracking-widest font-bold mb-4">
                             Color: <span class="text-gray-400" id="color-label">{% if variant.color.name|slice:":1" == "#" %}Standard{% else %}{{ variant.color.name }}{% endif %}</span>
@@ -102,18 +119,18 @@
                     {% endif %}
 
                     <!-- Add to Cart Area -->
-                    <div class="flex flex-col sm:flex-row gap-4 pt-6 mt-6 border-t border-gray-100">
-                        <div class="flex items-center space-x-1 border border-gray-200 rounded-xl px-4 py-4 qty-selector">
+                    <div class="flex flex-wrap md:flex-nowrap gap-3 md:gap-4 pt-6 mt-6 border-t border-gray-100">
+                        <div class="flex items-center justify-between border border-gray-200 rounded-xl px-4 py-4 qty-selector w-[calc(50%-0.375rem)] md:w-auto order-1">
                             <button type="button" class="p-1 minus" onclick="updateQty(-1)"><i data-lucide="minus" class="w-4 h-4"></i></button>
-                            <input type="number" name="quantity" id="quantity-input" value="1" min="1" max="{{ variant.stock }}" class="w-12 text-center text-sm font-bold bg-transparent outline-none appearance-none">
+                            <input type="number" name="quantity" id="quantity-input" value="1" min="1" max="{{ variant.stock }}" class="w-full md:w-12 text-center text-sm font-bold bg-transparent outline-none appearance-none">
                             <button type="button" class="p-1 plus" onclick="updateQty(1)"><i data-lucide="plus" class="w-4 h-4"></i></button>
                         </div>
-                        <button type="submit" class="flex-grow bg-primary text-white py-4 px-10 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all flex items-center justify-center space-x-3" id="add-btn">
+                        <button type="button" onclick="toggleWishlist({{ variant.id }}, this)" class="p-4 border border-gray-200 rounded-xl hover:bg-red-50 hover:text-red-500 transition-colors flex items-center justify-center w-[calc(50%-0.375rem)] md:w-16 flex-shrink-0 order-2 md:order-3">
+                            <i data-lucide="heart" class="w-5 h-5"></i>
+                        </button>
+                        <button type="submit" class="w-full md:flex-grow bg-primary text-white py-4 px-10 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all flex items-center justify-center space-x-3 order-3 md:order-2" id="add-btn">
                             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                             <span>Add To Bag</span>
-                        </button>
-                        <button type="button" onclick="toggleWishlist({{ variant.id }}, this)" class="p-4 border border-gray-200 rounded-xl hover:bg-red-50 hover:text-red-500 transition-colors">
-                            <i data-lucide="heart" class="w-5 h-5"></i>
                         </button>
                     </div>
                     <p id="stock-display" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{{ variant.stock }} pieces available</p>
@@ -132,19 +149,101 @@
         </div>
     </div>
 
+    <!-- Customer Reviews -->
+    <section class="mt-20 lg:mt-32 max-w-4xl mx-auto">
+        <h3 class="text-2xl lg:text-3xl font-serif text-center mb-10 lg:mb-16 italic">Customer Reviews</h3>
+        
+        <!-- Post Review Form (Conditionally Rendered) -->
+        {% if can_review %}
+        <div class="bg-gray-50 p-8 md:p-10 rounded-[2rem] shadow-sm border border-gray-100 mb-16">
+            <h4 class="text-xl font-serif mb-2">Write a Review</h4>
+            <p class="text-xs text-gray-500 mb-8 font-medium">As a verified purchaser, your feedback helps others immensely.</p>
+            <form action="{% url 'add_review' variant.id %}" method="POST" class="space-y-6">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Your Rating</label>
+                    <div class="flex items-center space-x-2" id="star-rating-selector">
+                        {% for i in "12345" %}
+                        <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" class="hidden peer" required {% if i == "5" %}checked{% endif %}>
+                        <label for="star{{ i }}" class="cursor-pointer">
+                            <i data-lucide="star" class="w-6 h-6 fill-gray-300 text-gray-300 transition-colors duration-300 star-icon"></i>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Your Experience</label>
+                    <textarea name="comment" rows="4" required placeholder="Tell us about the quality, fit, and feel..." class="w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-accent rounded-xl py-4 px-6 text-sm outline-none transition-all resize-none shadow-sm"></textarea>
+                </div>
+                <button type="submit" class="bg-primary text-white px-8 py-3 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all shadow-md">Submit Review</button>
+            </form>
+        </div>
+        {% elif request.session.buyer_id == None %}
+        <div class="bg-gray-50/50 p-6 rounded-2xl border border-gray-100 mb-16 text-center">
+            <p class="text-xs text-gray-500 font-medium mb-3">Please log in to share your experience.</p>
+            <a href="{% url 'by_login' %}" class="inline-block border border-primary text-primary px-6 py-2 rounded-lg text-[10px] uppercase tracking-widest font-bold hover:bg-primary hover:text-white transition-all">Sign In</a>
+        </div>
+        {% endif %}
+
+        <!-- Reviews List -->
+        <div class="space-y-8">
+            {% for review in reviews %}
+            <div class="flex flex-col sm:flex-row gap-6 p-6 sm:p-8 bg-white border border-gray-50 shadow-sm rounded-3xl">
+                <!-- Avatar -->
+                <div class="flex-shrink-0">
+                    <div class="w-12 h-12 rounded-full overflow-hidden bg-accent/10 flex items-center justify-center border border-accent/20">
+                        {% if review.buyer.profile_image %}
+                            <img src="{{ review.buyer.profile_image.url }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <span class="text-accent font-serif text-lg font-bold">{{ review.buyer.name|first|upper }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <!-- Content -->
+                <div class="flex-grow">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3">
+                        <div>
+                            <h5 class="text-sm font-bold">{{ review.buyer.name }}</h5>
+                            <p class="text-[9px] text-green-600 uppercase tracking-widest font-bold mt-1 flex items-center"><i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Verified Purchase</p>
+                        </div>
+                        <span class="text-[10px] text-gray-400 font-bold mt-2 sm:mt-0">{{ review.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <!-- Stars -->
+                    <div class="flex items-center space-x-1 mb-3">
+                        {% for i in "12345" %}
+                            {% if review.rating >= forloop.counter %}
+                                <i data-lucide="star" class="w-3 h-3 fill-accent text-accent"></i>
+                            {% else %}
+                                <i data-lucide="star" class="w-3 h-3 text-gray-200"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p class="text-gray-500 text-sm leading-relaxed">{{ review.comment }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-12 px-4 bg-gray-50 rounded-[2rem]">
+                <i data-lucide="message-square" class="w-10 h-10 text-gray-300 mx-auto mb-4"></i>
+                <h5 class="font-serif text-xl mb-2 text-gray-500">No Reviews Yet</h5>
+                <p class="text-xs text-gray-400">Be the first to organically review this curation upon delivery.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
     <!-- Related Products -->
     {% if related_products %}
-    <section class="mt-32">
-        <h3 class="text-3xl font-serif text-center mb-16 italic">Complete The Look</h3>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+    <section class="mt-20 lg:mt-32">
+        <h3 class="text-2xl lg:text-3xl font-serif text-center mb-10 lg:mb-16 italic">Related products</h3>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
             {% for rv in related_products %}
             <div class="group luxury-card transition-all duration-300 rounded-2xl overflow-hidden p-2">
                 <div class="relative aspect-[3/4] overflow-hidden rounded-xl bg-gray-50 mb-4">
-                    <a href="{% url 'by_product' rv.id %}">
+                    <a href="{% url 'by_product' product_slug=rv.product.slug variant_uid=rv.uid %}">
                         <img src="{{ rv.calculated_image_url|default:'https://images.unsplash.com/photo-1541108564883-fae1270086bc?auto=format&fit=crop&q=80&w=400' }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                     </a>
                 </div>
-                <h4 class="text-sm font-medium mb-1"><a href="{% url 'by_product' rv.id %}">{{ rv.product.name }}</a></h4>
+                <h4 class="text-sm font-medium mb-1"><a href="{% url 'by_product' product_slug=rv.product.slug variant_uid=rv.uid %}">{{ rv.product.name }}</a></h4>
                 <p class="text-accent font-bold text-sm">₹{{ rv.price }}</p>
             </div>
             {% endfor %}
@@ -162,59 +261,47 @@
     let activeSizeId = {{ variant.size.id }};
     let activeVariantId = {{ variant.id }};
 
-    const thumbs = new Swiper('.thumbSwiper', {
-        spaceBetween: 10,
-        slidesPerView: 4,
-        freeMode: true,
-        watchSlidesProgress: true,
-    });
-    
-    const mainSwiper = new Swiper('.mainProductSwiper', {
-        loop: false,
-        spaceBetween: 10,
-        thumbs: { swiper: thumbs },
-    });
+    const imagesByColor = {{ images_by_color|safe }};
+    let currentImageIndex = 0;
+    let currentColorImages = [];
 
     function selectColor(colorId, colorName) {
         activeColorId = colorId;
-        // Hide if it looks like a hex code
-        document.getElementById('color-label').innerText = colorName.startsWith('#') ? 'Standard' : colorName;
+        const labelEl = document.getElementById('color-label');
+        if (labelEl) labelEl.innerText = colorName.startsWith('#') ? 'Standard' : colorName;
         
-        // Update color buttons border
         document.querySelectorAll('.color-btn').forEach(btn => {
             if (btn.dataset.colorId == colorId) btn.classList.add('border-accent');
             else btn.classList.remove('border-accent');
         });
 
-        // Filter gallery
-        filterGallery(colorId);
+        // Load correct images
+        currentColorImages = imagesByColor[colorId] || [];
+        if (currentColorImages.length === 0) {
+            // Fallback to all images if no color-specific ones
+            currentColorImages = [{% for item in gallery_annotated %}'{{ item.url }}',{% endfor %}];
+        }
+        
+        renderGallery();
         
         // Find if current size is available for this color
         const availableSizes = sizeMap[colorId];
         let newActiveSizeId = activeSizeId;
-        
         if (!availableSizes || !availableSizes[activeSizeId]) {
-            if (availableSizes) {
-                newActiveSizeId = Object.keys(availableSizes)[0];
-            }
+            if (availableSizes) newActiveSizeId = Object.keys(availableSizes)[0];
         }
         
-        // Update size UI availability
         document.querySelectorAll('.size-btn').forEach(btn => {
             const sid = btn.dataset.sizeId;
             if (availableSizes && availableSizes[sid]) {
-                // Available
                 btn.disabled = false;
                 btn.classList.remove('opacity-30', 'cursor-not-allowed', 'bg-gray-100');
                 btn.classList.add('hover:border-primary');
             } else {
-                // Unavailable
                 btn.disabled = true;
                 btn.classList.add('opacity-30', 'cursor-not-allowed', 'bg-gray-100');
                 btn.classList.remove('hover:border-primary', 'border-primary', 'bg-primary', 'text-white');
             }
-            
-            // Set active class strictly for new active size
             if (sid == newActiveSizeId && availableSizes && availableSizes[sid]) {
                 btn.classList.add('border-primary', 'bg-primary', 'text-white');
                 btn.classList.remove('border-gray-200');
@@ -225,9 +312,55 @@
         });
         
         activeSizeId = newActiveSizeId;
-        if (availableSizes && availableSizes[activeSizeId]) {
-            updateVariant(availableSizes[activeSizeId].id);
+        if (availableSizes && availableSizes[activeSizeId]) updateVariant(availableSizes[activeSizeId].id);
+    }
+
+    function renderGallery() {
+        const thumbContainer = document.getElementById('thumb-container');
+        thumbContainer.innerHTML = '';
+        
+        currentColorImages.forEach((url, idx) => {
+            const thumb = document.createElement('div');
+            thumb.className = `thumbnail-item w-16 md:w-full aspect-square flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border-2 snap-center transition-all ${idx === 0 ? 'active border-accent' : 'border-transparent opacity-50 hover:opacity-100'}`;
+            thumb.onclick = () => setImage(idx);
+            thumb.innerHTML = `<img src="${url}" class="w-full h-full object-cover">`;
+            thumbContainer.appendChild(thumb);
+        });
+
+        currentImageIndex = 0;
+        updateMainImage();
+    }
+
+    function setImage(idx) {
+        currentImageIndex = idx;
+        updateMainImage();
+    }
+
+    function navigateImage(delta) {
+        currentImageIndex = (currentImageIndex + delta + currentColorImages.length) % currentColorImages.length;
+        updateMainImage();
+    }
+
+    function updateMainImage() {
+        const img = document.getElementById('main-product-image');
+        const currentUrl = currentColorImages[currentImageIndex];
+        
+        if (currentUrl) {
+            img.style.opacity = '0';
+            setTimeout(() => {
+                img.src = currentUrl;
+                img.style.opacity = '1';
+            }, 150);
         }
+
+        // Update active thumbnail
+        document.querySelectorAll('.thumbnail-item').forEach((thumb, idx) => {
+            if (idx === currentImageIndex) thumb.classList.add('active', 'border-accent');
+            else thumb.classList.remove('active', 'border-accent');
+        });
+
+        document.getElementById('img-current').innerText = currentColorImages.length > 0 ? currentImageIndex + 1 : 0;
+        document.getElementById('img-total').innerText = currentColorImages.length;
     }
 
     function selectSize(sizeId) {
@@ -272,33 +405,6 @@
         lucide.createIcons();
     }
 
-    function filterGallery(colorId) {
-        const slides = document.querySelectorAll('.color-slide');
-        const thumbSlides = document.querySelectorAll('.color-thumb');
-        
-        let firstMatchIndex = -1;
-        
-        slides.forEach((slide, idx) => {
-            const ids = slide.dataset.colorIds.split(',');
-            if (ids.includes(colorId.toString())) {
-                slide.style.display = 'block';
-                if (firstMatchIndex === -1) firstMatchIndex = idx;
-            } else {
-                slide.style.display = 'none';
-            }
-        });
-
-        thumbSlides.forEach(slide => {
-            const ids = slide.dataset.colorIds.split(',');
-            if (ids.includes(colorId.toString())) slide.style.display = 'block';
-            else slide.style.display = 'none';
-        });
-
-        mainSwiper.update();
-        thumbs.update();
-        if (firstMatchIndex !== -1) mainSwiper.slideTo(firstMatchIndex, 0);
-    }
-
     function updateQty(delta) {
         const input = document.getElementById('quantity-input');
         let val = parseInt(input.value) + delta;
@@ -324,9 +430,40 @@
         });
     }
 
-    // Initial filter and UI updates
-    filterGallery(activeColorId);
-    // Explicitly call selectColor initially to apply disabled states properly on load
-    selectColor(activeColorId, document.getElementById('color-label').innerText);
+    // Initial filter and UI updates 
+    const initialColorLabel = document.getElementById('color-label');
+    const initialColorName = initialColorLabel ? initialColorLabel.innerText : '{{ variant.color.name|escapejs }}';
+    selectColor(activeColorId, initialColorName);
+    
+    // Explicitly call renderGallery in case it wasn't triggered by selectColor correctly
+    if (currentColorImages.length === 0) {
+        currentColorImages = [{% for item in gallery_annotated %}'{{ item.url }}',{% endfor %}];
+        renderGallery();
+    }
+
+    // Interactive Star Rating Selector Logic
+    const starSelector = document.getElementById('star-rating-selector');
+    if (starSelector) {
+        const labels = starSelector.querySelectorAll('label');
+        labels.forEach((label, index) => {
+            label.addEventListener('click', () => {
+                labels.forEach((l, i) => {
+                    const icon = l.querySelector('.star-icon');
+                    if (i <= index) {
+                        icon.classList.remove('fill-gray-300', 'text-gray-300');
+                        icon.classList.add('fill-accent', 'text-accent');
+                    } else {
+                        icon.classList.remove('fill-accent', 'text-accent');
+                        icon.classList.add('fill-gray-300', 'text-gray-300');
+                    }
+                });
+            });
+            // Initialize default state
+            const input = document.getElementById(`star${index + 1}`);
+            if(input && input.checked) {
+                setTimeout(() => label.click(), 50);
+            }
+        });
+    }
 </script>
 {% endblock extra_js %}
