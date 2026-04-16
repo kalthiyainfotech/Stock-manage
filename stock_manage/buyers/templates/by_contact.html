@@ -57,60 +57,74 @@
 
         <!-- Details & FAQ -->
         <div class="space-y-20">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div>
-                    <h4 class="text-[10px] uppercase tracking-widest font-bold mb-6 flex items-center"><i data-lucide="mail" class="w-4 h-4 mr-3 text-accent"></i> Direct Contact</h4>
-                    <p class="text-sm text-gray-500 mb-2">atelier@luxe.com</p>
-                    <p class="text-sm text-gray-500">+91 98765 43210</p>
-                </div>
-                <div>
-                    <h4 class="text-[10px] uppercase tracking-widest font-bold mb-6 flex items-center"><i data-lucide="clock" class="w-4 h-4 mr-3 text-accent"></i> Hours (IST)</h4>
-                    <p class="text-sm text-gray-500 mb-2">Mon - Fri: 09:00 - 18:00</p>
-                    <p class="text-sm text-gray-500">Sat: 10:00 - 16:00</p>
-                </div>
-            </div>
 
-            <div>
-                <h3 class="text-2xl font-serif mb-10 italic">Common Inquiries</h3>
-                <div class="space-y-6">
-                    <details class="group border-b border-gray-100 pb-6 cursor-pointer">
-                        <summary class="list-none flex justify-between items-center text-sm font-semibold uppercase tracking-widest">
-                            Global Shipping Options 
-                            <i data-lucide="plus" class="w-4 h-4 group-open:hidden"></i>
-                            <i data-lucide="minus" class="w-4 h-4 hidden group-open:block"></i>
-                        </summary>
-                        <p class="mt-4 text-sm text-gray-500 leading-relaxed">We offer complimentary nationwide shipping on all orders over ₹4,999. Express delivery (2-3 business days) is available for most major cities.</p>
-                    </details>
-                    <details class="group border-b border-gray-100 pb-6 cursor-pointer">
-                        <summary class="list-none flex justify-between items-center text-sm font-semibold uppercase tracking-widest">
-                            Returns Policy
-                            <i data-lucide="plus" class="w-4 h-4 group-open:hidden"></i>
-                            <i data-lucide="minus" class="w-4 h-4 hidden group-open:block"></i>
-                        </summary>
-                        <p class="mt-4 text-sm text-gray-500 leading-relaxed">Returns are accepted within 7 days of delivery for unused items in original packaging. Some personal care items are non-returnable for hygiene reasons.</p>
-                    </details>
-                    <details class="group border-b border-gray-100 pb-6 cursor-pointer">
-                        <summary class="list-none flex justify-between items-center text-sm font-semibold uppercase tracking-widest">
-                            Authentic Product Guarantee
-                            <i data-lucide="plus" class="w-4 h-4 group-open:hidden"></i>
-                            <i data-lucide="minus" class="w-4 h-4 hidden group-open:block"></i>
-                        </summary>
-                        <p class="mt-4 text-sm text-gray-500 leading-relaxed">Every LUXE piece is guaranteed 100% authentic, sourced directly from our boutique workshops across India.</p>
-                    </details>
-                </div>
-            </div>
+    <!-- Common Inquiries -->
+    <div>
+        <h3 class="text-2xl font-serif mb-10 italic">Common Inquiries</h3>
 
-            <!-- Simple Map Placeholder -->
-            <div class="h-64 bg-gray-100 rounded-[2.5rem] relative overflow-hidden group">
-                <img src="https://images.unsplash.com/photo-1549439602-43ebcb232811?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover opacity-60 grayscale group-hover:grayscale-0 transition-all duration-700">
-                <div class="absolute inset-0 flex items-center justify-center">
-                    <div class="bg-white p-6 rounded-2xl shadow-xl text-center">
-                        <h5 class="text-[10px] uppercase tracking-widest font-bold mb-1">Udaipur Atelier</h5>
-                        <p class="text-[10px] text-gray-500">The City Palace Boutique</p>
-                    </div>
-                </div>
+        <div class="space-y-6">
+            <details class="group border-b border-gray-100 pb-6 cursor-pointer">
+                <summary class="list-none flex justify-between items-center text-sm font-semibold uppercase tracking-widest">
+                    Global Shipping Options 
+                    <i data-lucide="plus" class="w-4 h-4 group-open:hidden"></i>
+                    <i data-lucide="minus" class="w-4 h-4 hidden group-open:block"></i>
+                </summary>
+                <p class="mt-4 text-sm text-gray-500 leading-relaxed">
+                    We offer complimentary nationwide shipping on all orders over ₹4,999. 
+                    Express delivery (2-3 business days) is available for most major cities.
+                </p>
+            </details>
+
+            <details class="group border-b border-gray-100 pb-6 cursor-pointer">
+                <summary class="list-none flex justify-between items-center text-sm font-semibold uppercase tracking-widest">
+                    Returns Policy
+                    <i data-lucide="plus" class="w-4 h-4 group-open:hidden"></i>
+                    <i data-lucide="minus" class="w-4 h-4 hidden group-open:block"></i>
+                </summary>
+                <p class="mt-4 text-sm text-gray-500 leading-relaxed">
+                    Returns are accepted within 7 days of delivery for unused items in original packaging. 
+                    Some personal care items are non-returnable for hygiene reasons.
+                </p>
+            </details>
+
+            <details class="group border-b border-gray-100 pb-6 cursor-pointer">
+                <summary class="list-none flex justify-between items-center text-sm font-semibold uppercase tracking-widest">
+                    Authentic Product Guarantee
+                    <i data-lucide="plus" class="w-4 h-4 group-open:hidden"></i>
+                    <i data-lucide="minus" class="w-4 h-4 hidden group-open:block"></i>
+                </summary>
+                <p class="mt-4 text-sm text-gray-500 leading-relaxed">
+                    Every LUXE piece is guaranteed 100% authentic, sourced directly from our boutique workshops across India.
+                </p>
+            </details>
+        </div>
+    </div>
+
+    <!-- Premium Brand Section -->
+    <div class="bg-gray-100 rounded-[2rem] sm:rounded-[2.5rem] px-6 py-10 sm:px-10 sm:py-14 text-center">
+        <div class="max-w-md mx-auto">
+            <h4 class="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-gray-400 mb-4">
+                The Luxe Promise
+            </h4>
+
+            <h2 class="text-3xl sm:text-4xl font-serif italic leading-tight mb-4 sm:mb-5">
+                Crafted for Modern Elegance
+            </h2>
+
+            <p class="text-sm sm:text-base text-gray-500 leading-relaxed mb-8">
+                Each product is thoughtfully designed to blend timeless beauty with modern luxury —
+                delivering an experience that feels as premium as it looks.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-[11px] sm:text-xs uppercase tracking-widest text-gray-600">
+                <span class="block">100% Authentic</span>
+                <span class="block">Premium Quality</span>
+                <span class="block">Luxury Packaging</span>
             </div>
         </div>
+    </div>
+
+</div>
     </section>
 </main>
 {% endblock buyer_content %}

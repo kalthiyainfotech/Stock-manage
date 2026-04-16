@@ -59,20 +59,20 @@
                 </div>
             </div>
 
-            <!-- Right: Pricing & CTA (Stacks on mobile, Sidebar on desktop) -->
-            <div class="w-full lg:w-56 xl:w-64 p-4 lg:p-8 bg-brandCream border-t lg:border-t-0 lg:border-l border-gray-100 flex flex-col justify-center min-w-0">
-                <div class="mb-3 lg:mb-6">
-                    <div class="flex items-baseline space-x-2 mb-1 min-w-0">
-                        <span class="text-xs lg:text-2xl font-serif font-black text-primary truncate">₹{{ item.price }}</span>
+            <!-- Right: Pricing & CTA (Fixed Width & Structure for Desktop Consistency) -->
+            <div class="w-full lg:w-64 xl:w-72 p-6 lg:p-8 xl:p-10 bg-[#fcfaf7] lg:bg-transparent lg:border-l border-gray-50 flex flex-col justify-between shrink-0">
+                <!-- Price Block: Explicitly sized for consistency -->
+                <div class="text-center lg:text-left min-w-0">
+                    <div class="flex flex-col lg:flex-row lg:items-baseline lg:gap-2 mb-1 lg:mb-2">
+                        <span class="text-base lg:text-3xl font-serif font-black text-primary leading-none whitespace-nowrap">₹{{ item.price }}</span>
                         {% if item.product.base_price > item.price %}
-                        <span class="text-[8px] lg:text-xs text-gray-400 line-through truncate">₹{{ item.product.base_price }}</span>
+                        <span class="text-[10px] lg:text-sm text-gray-400 line-through whitespace-nowrap">₹{{ item.product.base_price }}</span>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="flex lg:flex-col gap-2 w-full">
-                    <a href="{% url 'by_product' product_slug=item.product.slug variant_uid=item.uid %}" class="flex-grow lg:flex-none block w-full text-center bg-primary text-white py-2 lg:py-3 rounded-lg lg:rounded-xl text-[7px] lg:text-[9px] font-bold uppercase tracking-widest hover:bg-accent transition-all shadow-sm">View</a>
-                    <a href="{% url 'by_add_to_cart' item.id %}" class="hidden lg:block w-full text-center border border-primary text-primary py-3 rounded-xl text-[9px] font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition-all">Add to Cart</a>
+                <div class="flex flex-col gap-2 w-full">
+                    <a href="{% url 'by_add_to_cart' item.id %}" class="w-full text-center bg-primary text-white py-3 lg:py-4 rounded-xl text-[8px] lg:text-[10px] font-black uppercase tracking-[0.2em] hover:bg-accent transition-all shadow-lg hover:-translate-y-1">Add to Cart</a>
                 </div>
             </div>
         </div>

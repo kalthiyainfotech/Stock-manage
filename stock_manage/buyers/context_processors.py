@@ -1,8 +1,9 @@
 from .models import Buyer
+from admin_panel.models import Category
 from typing import Optional, Dict
 
 
-def current_buyer(request) -> Dict[str, Optional[Buyer]]:
+def current_buyer(request) -> Dict[str, any]:
     buyer_id = request.session.get("buyer_id")
     buyer = None
     if buyer_id:
@@ -10,4 +11,9 @@ def current_buyer(request) -> Dict[str, Optional[Buyer]]:
             buyer = Buyer.objects.get(id=buyer_id)
         except Buyer.DoesNotExist:
             buyer = None
-    return {"current_buyer": buyer}
+    
+    categories = Category.objects.filter(status=True)
+    return {
+        "current_buyer": buyer,
+        "categories": categories
+    }
