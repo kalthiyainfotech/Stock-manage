@@ -13,6 +13,43 @@
     .custom-scrollbar::-webkit-scrollbar { width: 4px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #dfc691; border-radius: 10px; }
+    
+    .address-card.active {
+        border-color: #c5a059;
+        background: rgba(197, 160, 89, 0.05);
+    }
+    .address-badge {
+        font-size: 8px;
+        letter-spacing: 0.1em;
+        padding: 2px 6px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        font-weight: 800;
+    }
+    .time-slot.active {
+        background: #1a1a1a;
+        color: white;
+        border-color: #1a1a1a;
+    }
+
+    /* Validation Styles */
+    .field-error input {
+        border-color: #f43f5e !important; /* rose-500 */
+        border-width: 1.5px !important;
+    }
+    .field-error .error-text {
+        color: #f43f5e;
+        display: block !important;
+    }
+    .field-container {
+        position: relative;
+    }
+    .error-text {
+        font-size: 10px;
+        margin-top: 4px;
+        font-weight: 500;
+        display: none;
+    }
 </style>
 {% endblock %}
 
@@ -21,57 +58,239 @@
     <div class="grid lg:grid-cols-12 gap-12">
         <!-- Left Side: Forms -->
         <div class="lg:col-span-8 space-y-12">
-            <form action="{% url 'by_checkout' %}" method="POST" id="checkout-form">
+            <form action="{% url 'by_place_order' %}" method="POST" id="checkout-form" novalidate>
                 {% csrf_token %}
-                <!-- Delivery Section -->
+                
+                <!-- Address Section -->
                 <section data-aos="fade-up">
-                    <div class="flex items-center space-x-4 mb-8">
-                        <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">1</span>
-                        <h2 class="text-2xl font-serif">Delivery Details</h2>
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="flex items-center space-x-4">
+                            <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">1</span>
+                            <h2 class="text-2xl font-serif">Delivery Address</h2>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="space-y-2">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Recipient Name</label>
-                            <input type="text" name="name" required value="{{ user.get_full_name }}" placeholder="Recipient Name" class="w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-colors">
+
+                    {% if saved_addresses %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                        {% for addr in saved_addresses %}
+                        <div class="address-card luxury-card p-5 rounded-2xl cursor-pointer transition-all border-2 border-transparent hover:border-accent/40 {% if addr.is_default %}active{% endif %}" 
+                             onclick="selectAddress(this, '{{ addr.id }}')">
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="address-badge {% if addr.address_type == 'home' %}bg-blue-100 text-blue-600{% elif addr.address_type == 'office' %}bg-purple-100 text-purple-600{% else %}bg-gray-100 text-gray-600{% endif %}">
+                                    {{ addr.address_type }}
+                                </span>
+                                {% if addr.is_default %}
+                                <span class="text-[9px] uppercase tracking-widest font-bold text-accent">Default</span>
+                                {% endif %}
+                            </div>
+                            <p class="font-bold text-sm mb-1">{{ addr.first_name }} {{ addr.last_name }}</p>
+                            <p class="text-xs text-gray-500 leading-relaxed mb-3">
+                                {{ addr.address }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}<br>
+                                {{ addr.city }}, {{ addr.state }} - {{ addr.postal_code }}
+                            </p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex items-center text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                                    <i data-lucide="phone" class="w-3 h-3 mr-2"></i> {{ addr.phone }}
+                                </div>
+                                <button type="button" onclick="confirmDeleteAddress(event, '{{ addr.id }}')" class="p-2 text-gray-300 hover:text-rose-500 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="space-y-2">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Phone Number</label>
-                            <input type="tel" name="phone_number" required value="{{ user.phone_number|default:'' }}" placeholder="+91 98765 43210" class="w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-colors">
+                        {% endfor %}
+                        
+                        <div class="border-2 border-dashed border-gray-200 rounded-2xl p-5 flex flex-col items-center justify-center text-gray-400 hover:text-accent hover:border-accent transition-all cursor-pointer group"
+                             onclick="showNewAddressForm()">
+                            <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center mb-2 group-hover:bg-accent/10">
+                                <i data-lucide="plus" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-bold uppercase tracking-widest">Add New Address</span>
                         </div>
-                        <div class="md:col-span-2 space-y-2">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Street Address</label>
-                            <input type="text" name="address" required value="{{ user.address|default:'' }}" placeholder="Flat No. 402, Royal Residency" class="w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-colors">
+                    </div>
+                    <input type="hidden" name="address_id" id="selected-address-id" value="{% if saved_addresses %}{{ saved_addresses.0.id }}{% else %}new{% endif %}">
+                    {% endif %}
+
+                    <!-- New Address Form -->
+                    <div id="new-address-form" class="{% if saved_addresses %}hidden{% endif %} space-y-8 animate-in fade-in slide-in-from-top-4 duration-500">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-7">
+                            <!-- First Name -->
+                            <div class="field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">First Name *</label>
+                                <div class="relative">
+                                    <input type="text" name="c_fname" data-label="First Name" placeholder="First Name" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">First name is required</p>
+                                </div>
+                            </div>
+
+                            <!-- Last Name -->
+                            <div class="field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Last Name *</label>
+                                <div class="relative">
+                                    <input type="text" name="c_lname" data-label="Last Name" placeholder="Last Name" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">Last name is required</p>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Email *</label>
+                                <div class="relative">
+                                    <input type="email" name="c_email_address" data-label="Email" placeholder="email@example.com" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">Valid email is required</p>
+                                </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Mobile Number *</label>
+                                <div class="relative">
+                                    <input type="tel" name="c_phone" data-label="Mobile Number" placeholder="e.g. 9876543210" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">Mobile number must be exactly 10 digits</p>
+                                </div>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="md:col-span-2 field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Street Address *</label>
+                                <div class="relative">
+                                    <input type="text" name="c_address" data-label="Street Address" placeholder="House No, Building Name, Street" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">Street address is required</p>
+                                </div>
+                            </div>
+
+                            <!-- City -->
+                            <div class="field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">City *</label>
+                                <div class="relative">
+                                    <input type="text" name="c_city" data-label="City" placeholder="City" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">City is required</p>
+                                </div>
+                            </div>
+
+                            <!-- State -->
+                            <div class="field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">State *</label>
+                                <div class="relative">
+                                    <input type="text" name="c_state" data-label="State" placeholder="State" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">State is required</p>
+                                </div>
+                            </div>
+
+                            <!-- Pincode -->
+                            <div class="field-container space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Pincode *</label>
+                                <div class="relative">
+                                    <input type="text" name="c_postal_zip" data-label="Pincode" placeholder="400001" class="address-input w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-all">
+                                    <p class="error-text">Valid pincode is required</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="space-y-2">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">City</label>
-                            <input type="text" name="city" required value="{{ user.city|default:'' }}" placeholder="Mumbai" class="w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-colors">
-                        </div>
-                        <div class="space-y-2">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Pincode</label>
-                            <input type="text" name="pincode" required value="{{ user.pincode|default:'' }}" placeholder="400001" class="w-full bg-white border-b border-gray-200 py-3 focus:outline-none focus:border-accent transition-colors">
+
+                        <!-- Hidden Country Default -->
+                        <input type="hidden" name="c_country" value="India">
+
+                        <!-- Address Type & Save -->
+                        <div class="flex flex-wrap gap-6 items-center pt-4">
+                            <div class="space-y-3">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 block">Address Type</label>
+                                <div class="flex gap-4">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="address_type" value="home" checked class="hidden peer">
+                                        <span class="px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Home</span>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="address_type" value="office" class="hidden peer">
+                                        <span class="px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Office</span>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="address_type" value="other" class="hidden peer">
+                                        <span class="px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Other</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <label class="flex items-center space-x-3 mt-6 cursor-pointer group">
+                                <input type="checkbox" name="save_address" checked class="w-5 h-5 rounded border-gray-300 text-accent focus:ring-accent">
+                                <span class="text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-primary transition-colors">Save this address to book</span>
+                            </label>
                         </div>
                     </div>
                 </section>
 
-                <!-- Payment Section -->
-                <section data-aos="fade-up" class="pt-8 border-t border-gray-100 mt-12">
+                <!-- Delivery Time Slot Section -->
+                <section data-aos="fade-up" class="pt-12 border-t border-gray-100 mt-12">
                     <div class="flex items-center space-x-4 mb-8">
                         <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">2</span>
+                        <h2 class="text-2xl font-serif">Preferred Delivery Time</h2>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="delivery_time_slot" value="Anytime (9 AM - 9 PM)" checked class="hidden peer">
+                            <div class="time-slot p-4 border rounded-2xl text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
+                                <p class="text-xs font-bold uppercase tracking-widest mb-1">Standard</p>
+                                <p class="text-[10px] opacity-70">9 AM - 9 PM</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="delivery_time_slot" value="Morning (9 AM - 12 PM)" class="hidden peer">
+                            <div class="time-slot p-4 border rounded-2xl text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
+                                <p class="text-xs font-bold uppercase tracking-widest mb-1">Morning</p>
+                                <p class="text-[10px] opacity-70">9 AM - 12 PM</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="delivery_time_slot" value="Evening (5 PM - 9 PM)" class="hidden peer">
+                            <div class="time-slot p-4 border rounded-2xl text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
+                                <p class="text-xs font-bold uppercase tracking-widest mb-1">Evening</p>
+                                <p class="text-[10px] opacity-70">5 PM - 9 PM</p>
+                            </div>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Payment Section -->
+                <section data-aos="fade-up" class="pt-12 border-t border-gray-100 mt-12">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">3</span>
                         <h2 class="text-2xl font-serif">Payment Method</h2>
                     </div>
-                    <div class="space-y-4">
-                        <label class="block p-6 border-2 border-accent rounded-2xl bg-accent/5 cursor-pointer transition-all">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-4">
-                                    <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center border border-gray-100">
-                                        <i data-lucide="credit-card" class="w-6 h-6 text-accent"></i>
+                    <div class="grid gap-4">
+                        <label class="relative block group">
+                            <input type="radio" name="payment_method" value="upi" checked class="hidden peer">
+                            <div class="p-6 border-2 rounded-2xl cursor-pointer transition-all peer-checked:border-accent peer-checked:bg-accent/5 hover:border-accent/40 luxury-card">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center border border-gray-100 transition-transform group-hover:scale-110">
+                                            <i data-lucide="credit-card" class="w-6 h-6 text-accent"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold">Pay via Razorpay</p>
+                                            <p class="text-[10px] text-gray-400 uppercase tracking-widest">Cards, UPI, Netbanking</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p class="font-bold">Cards, Netbanking, UPI</p>
-                                        <p class="text-xs text-gray-500">Secure digital payment</p>
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-200 peer-checked:border-accent peer-checked:bg-accent flex items-center justify-center">
+                                        <div class="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
                                     </div>
                                 </div>
-                                <div class="w-5 h-5 rounded-full border-4 border-accent"></div>
+                            </div>
+                        </label>
+
+                        <label class="relative block group">
+                            <input type="radio" name="payment_method" value="cash_on_delivery" class="hidden peer">
+                            <div class="p-6 border-2 rounded-2xl cursor-pointer transition-all peer-checked:border-accent peer-checked:bg-accent/5 hover:border-accent/40 luxury-card">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center border border-gray-100 transition-transform group-hover:scale-110">
+                                            <i data-lucide="banknote" class="w-6 h-6 text-accent"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold">Cash on Delivery</p>
+                                            <p class="text-[10px] text-gray-400 uppercase tracking-widest">Pay when you receive</p>
+                                        </div>
+                                    </div>
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-200 peer-checked:border-accent peer-checked:bg-accent flex items-center justify-center">
+                                        <div class="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                    </div>
+                                </div>
                             </div>
                         </label>
                     </div>
@@ -87,15 +306,14 @@
                 <div class="luxury-card p-8 rounded-3xl border border-accent/20">
                     <h3 class="text-xl font-serif mb-8 text-primary">Order Summary</h3>
                     
-                    <!-- Mini Product List -->
                     <div class="space-y-6 mb-8 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
                         {% for item in cart_items %}
                         <div class="flex space-x-4">
                             <div class="w-16 h-20 bg-brandCream rounded-xl overflow-hidden flex-shrink-0">
-                                <img src="{{ item.product_variant.calculated_image_url|default:'https://images.unsplash.com/photo-1591336395442-99569fa40317?q=80&w=1887&auto=format&fit=crop' }}" class="w-full h-full object-cover">
+                                <img src="{{ item.image_url }}" alt="{{ item.variant.product.name }}" class="w-full h-full object-cover">
                             </div>
                             <div class="flex-1">
-                                <p class="text-xs font-bold leading-tight">{{ item.product_variant.product.name }}</p>
+                                <p class="text-xs font-bold leading-tight">{{ item.variant.product.name }}</p>
                                 <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-1">QTY: {{ item.quantity }}</p>
                                 <p class="text-sm font-bold mt-2 text-accent">₹{{ item.total_price }}</p>
                             </div>
@@ -103,11 +321,27 @@
                         {% endfor %}
                     </div>
 
-                    <!-- Totals -->
+                    <div class="mb-8 p-4 bg-white/50 rounded-2xl border border-accent/10">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 block mb-2">Promotional Code</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="coupon-code" placeholder="ENTER CODE" class="flex-1 bg-transparent border-b border-gray-200 py-2 text-xs focus:outline-none focus:border-accent uppercase" {% if applied_coupon %}value="{{ applied_coupon.code }}" readonly{% endif %}>
+                            {% if applied_coupon %}
+                            <button id="remove-coupon-btn" class="text-rose-500 text-[10px] font-bold uppercase tracking-widest">Remove</button>
+                            {% else %}
+                            <button id="apply-coupon-btn" class="text-accent text-[10px] font-bold uppercase tracking-widest transition-opacity hover:opacity-70">Apply</button>
+                            {% endif %}
+                        </div>
+                        <p id="coupon-message" class="text-[9px] mt-2 font-bold uppercase tracking-wider hidden"></p>
+                    </div>
+
                     <div class="space-y-4 pt-8 border-t border-gray-100">
                         <div class="flex justify-between text-sm">
                             <span class="text-gray-500">Subtotal</span>
-                            <span class="font-bold">₹{{ cart_total }}</span>
+                            <span class="font-bold">₹{{ subtotal }}</span>
+                        </div>
+                        <div id="discount-row" class="flex justify-between text-sm {% if not discount_amount %}hidden{% endif %}">
+                            <span class="text-gray-500">Discount {% if applied_coupon %}({{ applied_coupon.code }}){% endif %}</span>
+                            <span class="font-bold text-emerald-600">-₹<span id="discount-value">{{ discount_amount }}</span></span>
                         </div>
                         <div class="flex justify-between text-sm">
                             <span class="text-gray-500">Shipping</span>
@@ -115,22 +349,360 @@
                         </div>
                         <div class="flex justify-between text-xl font-serif pt-4 border-t border-primary">
                             <span>Grand Total</span>
-                            <span class="text-accent">₹{{ cart_total }}</span>
+                            <span class="text-accent">₹<span id="grand-total">{{ total }}</span></span>
                         </div>
                     </div>
 
-                    <button onclick="document.getElementById('hidden-submit').click()" class="w-full mt-10 bg-primary text-white py-5 rounded-2xl font-bold uppercase tracking-[0.2em] text-xs hover:bg-black transition-all transform hover:scale-[1.02] shadow-xl shadow-primary/10 flex items-center justify-center space-x-3 group">
+                    <button id="place-order-btn" class="w-full mt-10 bg-primary text-white py-5 rounded-2xl font-bold uppercase tracking-[0.2em] text-xs hover:bg-black transition-all transform hover:scale-[1.02] shadow-xl shadow-primary/10 flex items-center justify-center space-x-3 group">
                         <span>Place Order</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
                     </button>
-                </div>
-                
-                <div class="flex items-center justify-center space-x-4 text-[10px] text-gray-400 uppercase tracking-widest">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span>100% SECURE CHECKOUT</span>
                 </div>
             </div>
         </div>
     </div>
 </main>
+
+<!-- Delete Address Confirmation Modal -->
+<div id="delete-address-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+    <div class="bg-white rounded-[2rem] max-w-sm w-full p-8 relative z-10 shadow-2xl border border-gray-100 animate-in zoom-in-95 duration-200">
+        <div class="w-16 h-16 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i data-lucide="trash-2" class="w-8 h-8 text-rose-500"></i>
+        </div>
+        <h3 class="text-xl font-serif text-center mb-2">Delete Address?</h3>
+        <p class="text-gray-500 text-center text-sm mb-8">Are you sure you want to remove this address from your book? This action cannot be undone.</p>
+        <div class="flex space-x-3">
+            <button onclick="closeDeleteModal()" class="flex-1 py-4 px-6 rounded-xl border border-gray-100 text-xs font-bold uppercase tracking-widest hover:bg-gray-50 transition-colors">Cancel</button>
+            <button id="confirm-delete-btn" class="flex-1 py-4 px-6 rounded-xl bg-rose-500 text-white text-xs font-bold uppercase tracking-widest hover:bg-rose-600 transition-colors">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Thank You Modal -->
+<div id="thankyou-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+    <div class="bg-white rounded-[3rem] max-w-lg w-full p-12 relative z-10 shadow-2xl border border-accent/20 text-center animate-in zoom-in-95 duration-500">
+        <div class="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-8 relative">
+            <div class="absolute inset-0 bg-emerald-500/20 rounded-full animate-ping"></div>
+            <i data-lucide="check" class="w-12 h-12 text-emerald-500 relative z-10"></i>
+        </div>
+        
+        <h2 class="text-4xl font-serif mb-4">Order Confirmed</h2>
+        <p class="text-[10px] uppercase tracking-[0.3em] text-accent font-bold mb-8">Thank you for choosing LUXE</p>
+        
+        <div class="bg-gray-50 rounded-3xl p-6 mb-10 text-left space-y-4">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-100">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Order Number</span>
+                <span id="modal-order-number" class="text-sm font-black font-serif text-primary">#ORD-0000</span>
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed text-center pt-2">Your curation is being prepared with clinical precision. You will receive a notification once it's on the way.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <a href="{% url 'by_history' %}" class="py-5 bg-primary text-white rounded-2xl text-[10px] uppercase tracking-widest font-bold hover:bg-black transition-all text-center">Track Order</a>
+            <a href="{% url 'by_shop' %}" class="py-5 bg-white border border-gray-100 text-gray-400 rounded-2xl text-[10px] uppercase tracking-widest font-bold hover:text-primary hover:border-primary transition-all text-center">Continue Shop</a>
+        </div>
+    </div>
+</div>
 {% endblock buyer_content %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    function selectAddress(element, id) {
+        document.querySelectorAll('.address-card').forEach(c => c.classList.remove('active'));
+        element.classList.add('active');
+        document.getElementById('selected-address-id').value = id;
+        document.getElementById('new-address-form').classList.add('hidden');
+        clearErrors();
+    }
+
+    function showNewAddressForm() {
+        document.querySelectorAll('.address-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('selected-address-id').value = 'new';
+        document.getElementById('new-address-form').classList.remove('hidden');
+        document.getElementById('new-address-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function setError(input, message) {
+        const container = input.closest('.field-container');
+        if (container) {
+            container.classList.add('field-error');
+            const errorText = container.querySelector('.error-text');
+            if (errorText) {
+                errorText.innerText = message;
+            }
+        }
+    }
+
+    function clearError(input) {
+        const container = input.closest('.field-container');
+        if (container) {
+            container.classList.remove('field-error');
+        }
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('.field-container').forEach(c => c.classList.remove('field-error'));
+    }
+
+    function validateField(input) {
+        const val = input.value.trim();
+        const name = input.name;
+        
+        clearError(input);
+
+        if (!val) {
+            setError(input, `${input.dataset.label || 'This field'} is required.`);
+            return false;
+        }
+
+        if (name === 'c_email_address') {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(val)) {
+                setError(input, 'Please enter a valid email address.');
+                return false;
+            }
+        }
+
+        if (name === 'c_phone') {
+            const digits = val.replace(/\D/g, '');
+            if (digits.length !== 10) {
+                setError(input, 'Mobile number must be exactly 10 digits.');
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.lucide) window.lucide.createIcons();
+
+        const form = document.getElementById('checkout-form');
+        const inputs = form.querySelectorAll('input.address-input');
+
+        // Real-time validation on blur (touch) and input (change)
+        inputs.forEach(input => {
+            input.addEventListener('blur', () => {
+                if (document.getElementById('selected-address-id').value === 'new') {
+                    validateField(input);
+                }
+            });
+
+            input.addEventListener('input', () => {
+                if (input.closest('.field-container').classList.contains('field-error')) {
+                    validateField(input);
+                }
+            });
+        });
+
+        const placeOrderBtn = document.getElementById('place-order-btn');
+        placeOrderBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const selectedAddressId = document.getElementById('selected-address-id').value;
+            let isFormValid = true;
+            
+            if (selectedAddressId === 'new') {
+                inputs.forEach(input => {
+                    if (!validateField(input)) {
+                        isFormValid = false;
+                    }
+                });
+                if (!isFormValid) {
+                    const firstError = document.querySelector('.field-error');
+                    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
+            // Disable button and show loading state
+            const originalBtnHtml = placeOrderBtn.innerHTML;
+            placeOrderBtn.disabled = true;
+            placeOrderBtn.innerHTML = '<span class="flex items-center space-x-2"><i class="w-4 h-4 animate-spin border-2 border-white/30 border-t-white rounded-full"></i> <span>Processing...</span></span>';
+
+            // Submit form via AJAX
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.payment_method === 'upi') {
+                        // Razorpay options
+                        const options = {
+                            "key": data.razorpay_key,
+                            "amount": data.amount * 100,
+                            "currency": data.currency,
+                            "name": "LUXE India",
+                            "description": "Premium Curations Order",
+                            "order_id": data.razorpay_order_id,
+                            "handler": function (response) {
+                                // On successful payment, verify it on the server
+                                verifyPayment(response, data.order_id);
+                            },
+                            "prefill": {
+                                "name": data.name,
+                                "email": data.email,
+                                "contact": data.phone
+                            },
+                            "theme": {
+                                "color": "#1a1a1a"
+                            },
+                            "modal": {
+                                "ondismiss": function() {
+                                    // Handle payment cancellation
+                                    handlePaymentCancel(data.order_id);
+                                }
+                            }
+                        };
+                        const rzp = new Razorpay(options);
+                        rzp.open();
+                    } else {
+                        // Success for COD
+                        showThankYouModal(data.order_id, data.order_number);
+                    }
+                } else {
+                    alert(data.error || 'Something went wrong. Please try again.');
+                    placeOrderBtn.disabled = false;
+                    placeOrderBtn.innerHTML = originalBtnHtml;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('A network error occurred. Please check your connection.');
+                placeOrderBtn.disabled = false;
+                placeOrderBtn.innerHTML = originalBtnHtml;
+            });
+        });
+
+        function verifyPayment(response, orderId) {
+            fetch("{% url 'by_verify_payment' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    orderId: orderId
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showThankYouModal(orderId, data.order_number);
+                } else {
+                    alert('Payment verification failed. Please contact support.');
+                }
+            });
+        }
+
+        function showThankYouModal(orderId, orderNumber) {
+            const modal = document.getElementById('thankyou-modal');
+            const numSpan = document.getElementById('modal-order-number');
+            if (numSpan && orderNumber) numSpan.innerText = '#' + orderNumber;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            
+            // Re-create icons for the new modal
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function handlePaymentCancel(orderId) {
+            // Inform the server about the cancelled/dismissed payment
+            fetch("{% url 'by_cancel_unpaid_order' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ orderId: orderId })
+            })
+            .then(() => {
+                location.reload(); 
+            });
+        }
+
+        // Coupon Logic
+        const applyBtn = document.getElementById('apply-coupon-btn');
+        const removeBtn = document.getElementById('remove-coupon-btn');
+        if (applyBtn) {
+            applyBtn.addEventListener('click', function() {
+                const code = document.getElementById('coupon-code').value.trim();
+                if (!code) return;
+                fetch("{% url 'by_apply_coupon' %}", {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': '{{ csrf_token }}'},
+                    body: `coupon_code=${code}`
+                })
+                .then(res => res.json()).then(data => { if (data.success) location.reload(); else alert(data.message); });
+            });
+        }
+        if (removeBtn) {
+            removeBtn.addEventListener('click', function() {
+                fetch("{% url 'by_remove_coupon' %}", {method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'}})
+                .then(res => res.json()).then(data => { if (data.success) location.reload(); });
+            });
+        }
+    });
+
+    let addressToDelete = null;
+    function confirmDeleteAddress(e, id) {
+        e.stopPropagation();
+        addressToDelete = id;
+        const modal = document.getElementById('delete-address-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeleteModal() {
+        addressToDelete = null;
+        const modal = document.getElementById('delete-address-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('confirm-delete-btn').addEventListener('click', function() {
+        if (!addressToDelete) return;
+        
+        const btn = this;
+        btn.disabled = true;
+        btn.innerText = 'Deleting...';
+
+        fetch(`/address/${addressToDelete}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message || 'Error deleting address');
+                closeDeleteModal();
+            }
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerText = 'Delete';
+        });
+    });
+</script>
+{% endblock %}

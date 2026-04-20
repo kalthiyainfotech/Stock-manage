@@ -1,11 +1,12 @@
 import razorpay
+from decimal import Decimal
 from django.conf import settings
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password, check_password
 from django.views.decorators.cache import never_cache
 from functools import wraps
-from .models import Buyer, CartItem, Order, OrderItem, WishlistItem
+from .models import Buyer, CartItem, Order, OrderItem, WishlistItem, Address
 from admin_panel.models import ProductVariant, ProductImage, Blogs, Contact
 from django.utils import timezone
 from django.db import transaction
@@ -42,13 +43,15 @@ def _safe_image_url(image_field):
         return None
 
 def _resolve_shop_image_url(product, variant=None):
-    image_url = _safe_image_url(getattr(product, "image", None))
-    if image_url:
-        return image_url
     if variant is not None:
         image_url = _safe_image_url(getattr(variant, "image", None))
         if image_url:
             return image_url
+            
+    # Then fall back to product image
+    image_url = _safe_image_url(getattr(product, "image", None))
+    if image_url:
+        return image_url
     try:
         other_v = ProductVariant.objects.filter(
             product=product,
@@ -878,10 +881,13 @@ def add_to_cart(request, variant_id):
         
         return redirect("by_login")
 
+    # Prioritize variant_id from POST if available for dynamic frontend updates
+    post_variant_id = request.POST.get("variant_id")
+    effective_variant_id = post_variant_id if post_variant_id else variant_id
+
     try:
-        variant = ProductVariant.objects.get(id=variant_id, product__status=True)
-    except ProductVariant.DoesNotExist:
-        
+        variant = ProductVariant.objects.get(id=effective_variant_id, product__status=True)
+    except (ProductVariant.DoesNotExist, ValueError):
         return redirect("by_shop")
 
     quantity_to_add = 1
@@ -951,8 +957,9 @@ def by_wishlist(request):
 @buyer_login_required
 def remove_wishlist_item(request, item_id):
     buyer_id = request.session.get("buyer_id")
-    if request.method == "POST":
-        WishlistItem.objects.filter(id=item_id, buyer_id=buyer_id).delete()
+    WishlistItem.objects.filter(id=item_id, buyer_id=buyer_id).delete()
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JsonResponse({"success": True})
     return redirect("by_wishlist")
 
 @never_cache
@@ -1024,13 +1031,8 @@ def by_cart(request):
             item.save()
         item.total_price = item.variant.price * item.quantity
         subtotal += item.total_price
-        # Prioritize variant-specific image, then product image
-        if item.variant.image and hasattr(item.variant.image, 'url'):
-            item.image_url = item.variant.image.url
-        elif item.variant.product.image and hasattr(item.variant.product.image, 'url'):
-            item.image_url = item.variant.product.image.url
-        else:
-            item.image_url = None
+        # Resolve image URL for each item using the centralized helper
+        item.image_url = _resolve_shop_image_url(item.variant.product, item.variant) or 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=200'
 
     context = {
         "cart_items": cart_items,
@@ -1039,6 +1041,60 @@ def by_cart(request):
     }
 
     return render(request, "by_cart.html", context)
+
+@never_cache
+@buyer_login_required
+def by_apply_coupon(request):
+    if request.method == "POST":
+        from admin_panel.models import Coupon
+        code = request.POST.get("coupon_code", "").strip().upper()
+        buyer_id = request.session.get("buyer_id")
+        buyer = Buyer.objects.get(id=buyer_id)
+        
+        cart_items = CartItem.objects.filter(buyer=buyer)
+        subtotal = sum(item.variant.price * item.quantity for item in cart_items)
+        
+        try:
+            coupon = Coupon.objects.get(code=code, status=True)
+            today = timezone.now().date()
+            
+            if not (coupon.start_date <= today <= coupon.end_date):
+                return JsonResponse({"success": False, "message": "Coupon has expired"})
+            
+            if coupon.times_used >= coupon.usage_limit:
+                return JsonResponse({"success": False, "message": "Coupon usage limit reached"})
+            
+            if subtotal < coupon.min_order_amount:
+                return JsonResponse({"success": False, "message": f"Minimum order amount of ₹{coupon.min_order_amount} required"})
+            
+            # Calculate discount
+            if coupon.discount_type == 'percentage':
+                discount = (subtotal * coupon.discount_value) / 100
+            else:
+                discount = coupon.discount_value
+                
+            discount = min(discount, subtotal) # Cannot exceed total
+            
+            request.session['applied_coupon_code'] = coupon.code
+            
+            return JsonResponse({
+                "success": True, 
+                "message": "Coupon applied successfully",
+                "discount": float(discount),
+                "total": float(subtotal - discount)
+            })
+            
+        except Coupon.DoesNotExist:
+            return JsonResponse({"success": False, "message": "Invalid coupon code"})
+            
+    return JsonResponse({"success": False, "message": "Invalid request"})
+
+@never_cache
+@buyer_login_required
+def by_remove_coupon(request):
+    if 'applied_coupon_code' in request.session:
+        del request.session['applied_coupon_code']
+    return JsonResponse({"success": True})
 
 @never_cache
 @buyer_login_required
@@ -1070,13 +1126,65 @@ def by_checkout(request):
         item.total_price = float(item.variant.price) * item.quantity
         subtotal += item.total_price
         # Resolve image URL for each item
-        item.image_url = _resolve_shop_image_url(item.variant.product, item.variant)
+        item.image_url = _resolve_shop_image_url(item.variant.product, item.variant) or 'https://images.unsplash.com/photo-1591336395442-99569fa40317?q=80&w=1887&auto=format&fit=crop'
+    
+    # Handle discount logic
+    discount_amount = 0
+    applied_coupon = None
+    coupon_code = request.session.get('applied_coupon_code')
+    if coupon_code:
+        from admin_panel.models import Coupon
+        try:
+            coupon = Coupon.objects.get(code=coupon_code, status=True)
+            today = timezone.now().date()
+            if coupon.start_date <= today <= coupon.end_date and subtotal >= coupon.min_order_amount and coupon.times_used < coupon.usage_limit:
+                if coupon.discount_type == 'percentage':
+                    discount_amount = (Decimal(subtotal) * coupon.discount_value) / 100
+                else:
+                    discount_amount = coupon.discount_value
+                discount_amount = min(discount_amount, Decimal(subtotal))
+                applied_coupon = coupon
+            else:
+                # Coupon no longer valid, remove from session
+                del request.session['applied_coupon_code']
+        except Coupon.DoesNotExist:
+            del request.session['applied_coupon_code']
+
+    total = Decimal(subtotal) - Decimal(discount_amount)
+    
+    saved_addresses = Address.objects.filter(buyer=buyer).order_by('-is_default', '-created_at')
+    
+    # If no saved addresses exist, but profile has address info, create one automatically
+    if not saved_addresses.exists() and buyer.address and buyer.city and buyer.state:
+        # Split names if possible
+        names = buyer.name.split(' ', 1)
+        fname = names[0]
+        lname = names[1] if len(names) > 1 else ""
+        
+        Address.objects.create(
+            buyer=buyer,
+            first_name=fname,
+            last_name=lname,
+            email=buyer.email,
+            phone=buyer.phone or "",
+            address=buyer.address,
+            city=buyer.city,
+            state=buyer.state,
+            postal_code=buyer.pincode or "",
+            country="India", # Default
+            address_type='home',
+            is_default=True
+        )
+        saved_addresses = Address.objects.filter(buyer=buyer)
     
     context = {
         "cart_items": cart_items,
         "subtotal": subtotal,
-        "total": subtotal,
+        "discount_amount": float(discount_amount),
+        "total": float(total),
+        "applied_coupon": applied_coupon,
         "buyer": buyer,
+        "saved_addresses": saved_addresses,
     }
     
     return render(request, 'by_checkout.html', context)
@@ -1101,24 +1209,105 @@ def place_order(request):
     for item in cart_items:
         if item.quantity > item.variant.stock:
             return redirect("by_checkout")
-    first_name = request.POST.get("c_fname", "").strip()
-    last_name = request.POST.get("c_lname", "").strip()
-    company_name = request.POST.get("c_companyname", "").strip()
-    email = request.POST.get("c_email_address", "").strip()
-    phone = request.POST.get("c_phone", "").strip()
-    address = request.POST.get("c_address", "").strip()
-    address_line2 = request.POST.get("c_address_line2", "").strip()
-    state_city = request.POST.get("c_state_country", "").strip()
-    postal_code = request.POST.get("c_postal_zip", "").strip()
-    country = request.POST.get("c_country", "").strip()
+    address_id = request.POST.get("address_id")
+    delivery_time_slot = request.POST.get("delivery_time_slot")
+    
+    if address_id and address_id != "new":
+        try:
+            addr = Address.objects.get(id=address_id, buyer=buyer)
+            first_name = addr.first_name
+            last_name = addr.last_name
+            email = addr.email
+            phone = addr.phone
+            address = addr.address
+            address_line2 = addr.address_line2
+            state_city = f"{addr.city}, {addr.state}"
+            city = addr.city
+            state = addr.state
+            postal_code = addr.postal_code
+            country = addr.country
+            company_name = None
+        except Address.DoesNotExist:
+            return redirect("by_checkout")
+    else:
+        first_name = request.POST.get("c_fname", "").strip()
+        last_name = request.POST.get("c_lname", "").strip()
+        company_name = request.POST.get("c_companyname", "").strip()
+        email = request.POST.get("c_email_address", "").strip()
+        phone = request.POST.get("c_phone", "").strip()
+        address = request.POST.get("c_address", "").strip()
+        address_line2 = request.POST.get("c_address_line2", "").strip()
+        city = request.POST.get("c_city", "").strip()
+        state = request.POST.get("c_state", "").strip()
+        state_city = f"{city}, {state}"
+        postal_code = request.POST.get("c_postal_zip", "").strip()
+        country = request.POST.get("c_country", "India").strip() or "India"
+        
+        save_address = request.POST.get("save_address") == "on"
+        address_type = request.POST.get("address_type", "home")
+        
+        if not all([first_name, last_name, email, phone, address, city, state, postal_code, country]):
+            return redirect("by_checkout")
+            
+        if save_address:
+            Address.objects.create(
+                buyer=buyer,
+                first_name=first_name,
+                last_name=last_name,
+                email=email,
+                phone=phone,
+                address=address,
+                address_line2=address_line2,
+                city=city,
+                state=state,
+                postal_code=postal_code,
+                country=country,
+                address_type=address_type
+            )
+        elif not Address.objects.filter(buyer=buyer).exists():
+            # If no addresses exist, save this first one as default anyway (per user request)
+            Address.objects.create(
+                buyer=buyer,
+                first_name=first_name,
+                last_name=last_name,
+                email=email,
+                phone=phone,
+                address=address,
+                address_line2=address_line2,
+                city=city,
+                state=state,
+                postal_code=postal_code,
+                country=country,
+                address_type=address_type,
+                is_default=True
+            )
+
     payment_method = request.POST.get("payment_method", "cash_on_delivery")
     order_notes = request.POST.get("c_order_notes", "").strip()
     ship_to_different = request.POST.get("c_ship_different_address") == "1"
-    if not all([first_name, last_name, email, phone, address, state_city, postal_code, country]):
-        return redirect("by_checkout")
     
     subtotal = sum(item.variant.price * item.quantity for item in cart_items)
-    total = subtotal
+    
+    # Handle discount logic for order placement
+    discount_amount = 0
+    applied_coupon = None
+    coupon_code = request.session.get('applied_coupon_code')
+    if coupon_code:
+        from admin_panel.models import Coupon
+        try:
+            coupon = Coupon.objects.get(code=coupon_code, status=True)
+            today = timezone.now().date()
+            if coupon.start_date <= today <= coupon.end_date and subtotal >= coupon.min_order_amount and coupon.times_used < coupon.usage_limit:
+                if coupon.discount_type == 'percentage':
+                    discount_amount = (Decimal(subtotal) * coupon.discount_value) / 100
+                else:
+                    discount_amount = coupon.discount_value
+                discount_amount = min(discount_amount, Decimal(subtotal))
+                applied_coupon = coupon
+        except Coupon.DoesNotExist:
+            pass
+
+    total = Decimal(subtotal) - Decimal(discount_amount)
     try:
         with transaction.atomic():
             order_number = generate_order_number()
@@ -1127,21 +1316,31 @@ def place_order(request):
                 order_number=order_number,
                 first_name=first_name,
                 last_name=last_name,
-                company_name=company_name if company_name else None,
+                company_name=company_name,
                 email=email,
                 phone=phone,
                 address=address,
                 address_line2=address_line2 if address_line2 else None,
-                city=state_city,
-                state=state_city,
+                city=city,
+                state=state,
                 postal_code=postal_code,
                 country=country,
                 ship_to_different_address=ship_to_different,
                 subtotal=subtotal,
+                coupon=applied_coupon,
+                discount_amount=discount_amount,
                 total=total,
                 payment_method=payment_method,
                 order_notes=order_notes if order_notes else None,
+                delivery_time_slot=delivery_time_slot,
             )
+            # Clear coupon from session after placing order
+            if 'applied_coupon_code' in request.session:
+                del request.session['applied_coupon_code']
+            
+            if applied_coupon:
+                applied_coupon.times_used = F('times_used') + 1
+                applied_coupon.save()
             if ship_to_different:
                 shipping_first_name = request.POST.get("c_diff_fname", "").strip()
                 shipping_last_name = request.POST.get("c_diff_lname", "").strip()
@@ -1205,23 +1404,24 @@ def place_order(request):
                     # This will trigger the rollback for the whole atomic transaction
                     raise ValueError(f"Razorpay order creation failed: {str(e)}")
 
-            layer = get_channel_layer()
-            if layer:
-                payload = {
-                    "id": order.id,
-                    "order_number": order.order_number,
-                    "buyer_id": buyer.id,
-                    "buyer_name": buyer.name,
-                    "email": order.email,
-                    "total": float(order.total),
-                    "created_at": order.created_at.strftime("%Y-%m-%d %H:%M"),
-                    "status": order.status,
-                    "total_items": sum(i.quantity for i in order.items.all()),
-                }   
-                async_to_sync(layer.group_send)("orders", {
-                    "type": "order_added",
-                    "order": payload,
-                })
+            if payment_method == "cash_on_delivery":
+                layer = get_channel_layer()
+                if layer:
+                    payload = {
+                        "id": order.id,
+                        "order_number": order.order_number,
+                        "buyer_id": buyer.id,
+                        "buyer_name": buyer.name,
+                        "email": order.email,
+                        "total": float(order.total),
+                        "created_at": order.created_at.strftime("%Y-%m-%d %H:%M"),
+                        "status": order.status,
+                        "total_items": sum(i.quantity for i in order.items.all()),
+                    }   
+                    async_to_sync(layer.group_send)("orders", {
+                        "type": "order_added",
+                        "order": payload,
+                    })
     except Exception as e:
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             return JsonResponse({"success": False, "error": str(e)})
@@ -1230,7 +1430,7 @@ def place_order(request):
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
         return JsonResponse({"success": True, "payment_method": "cash_on_delivery"})
     
-    return redirect("by_thankyou")
+    return redirect("by_history")
 
 @never_cache
 @buyer_login_required
@@ -1315,11 +1515,35 @@ def cancel_unpaid_order(request):
 
 @never_cache
 @buyer_login_required
+def delete_address(request, address_id):
+    if request.method != "POST":
+        return JsonResponse({"success": False, "message": "Invalid method"}, status=405)
+    
+    buyer_id = request.session.get("buyer_id")
+    try:
+        address = Address.objects.get(id=address_id, buyer_id=buyer_id)
+        was_default = address.is_default
+        address.delete()
+        if was_default:
+            new_default = Address.objects.filter(buyer_id=buyer_id).first()
+            if new_default:
+                new_default.is_default = True
+                new_default.save()
+        return JsonResponse({"success": True})
+    except Address.DoesNotExist:
+        return JsonResponse({"success": False, "message": "Address not found"}, status=404)
+
+@never_cache
+@buyer_login_required
 def by_history(request):
     buyer_id = request.session.get("buyer_id")
     buyer = Buyer.objects.get(id=buyer_id)
     
-    orders = Order.objects.filter(buyer=buyer).prefetch_related(
+    orders = Order.objects.filter(
+        buyer=buyer
+    ).filter(
+        Q(payment_method='cash_on_delivery') | Q(payment_status='paid')
+    ).prefetch_related(
         "items",
         "items__variant",
         "items__variant__product"
@@ -1328,13 +1552,13 @@ def by_history(request):
     for order in orders:
         for it in order.items.all():
             if it.variant:
-                it.image_url = _resolve_shop_image_url(it.variant.product, it.variant)
+                it.image_url = _resolve_shop_image_url(it.variant.product, it.variant) or 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=100'
             else:
-                it.image_url = None
+                it.image_url = 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=100'
 
     status_counts = {
         "all": orders.count(),
-        "pending": orders.filter(status="pending").count(),
+        "confirmed": orders.filter(status="confirmed").count(),
         "processing": orders.filter(status="processing").count(),
         "shipped": orders.filter(status="shipped").count(),
         "delivered": orders.filter(status="delivered").count(),
@@ -1348,8 +1572,6 @@ def by_history(request):
 
 @never_cache
 @buyer_login_required
-def by_thankyou(request):
-    return render(request,'by_thankyou.html')
 
 @never_cache
 @buyer_login_required
@@ -1365,12 +1587,14 @@ def by_cancel_order(request, order_id):
     except Order.DoesNotExist:
         
         return redirect("by_history")
-    if order.status not in ("pending", "processing"):
-        
+    if order.status not in ("confirmed", "processing"):
         return redirect("by_history")
+    
+    reason = request.POST.get('reason', 'No reason provided')
     for item in order.items.all():
         ProductVariant.objects.filter(id=item.variant_id).update(stock=F('stock') + item.quantity)
     order.status = "cancelled"
+    order.cancellation_reason = reason
     order.save()
     layer = get_channel_layer()
     if layer:
@@ -1383,6 +1607,7 @@ def by_cancel_order(request, order_id):
             "total": float(order.total),
             "created_at": order.created_at.strftime("%Y-%m-%d %H:%M"),
             "status": order.status,
+            "cancellation_reason": order.cancellation_reason,
             "total_items": sum(i.quantity for i in order.items.all()),
         }
         async_to_sync(layer.group_send)("orders", {
@@ -1445,7 +1670,7 @@ def by_order_items_api(request, order_id):
         return JsonResponse({"items": []})
     items = []
     for it in order.items.all():
-        img = getattr(getattr(it.variant.product, "image", None), "url", None)
+        img = _resolve_shop_image_url(it.variant.product, it.variant)
         items.append({
             "product_name": it.product_name,
             "quantity": it.quantity,
@@ -1538,5 +1763,11 @@ def by_order_receipt(request, order_id):
     except Order.DoesNotExist:
         return redirect("by_history")
     
+    for item in order.items.all():
+        if item.variant:
+            item.image_url = _resolve_shop_image_url(item.variant.product, item.variant) or 'https://images.unsplash.com/photo-1591336395442-99569fa40317?q=80&w=1887&auto=format&fit=crop'
+        else:
+            item.image_url = 'https://images.unsplash.com/photo-1591336395442-99569fa40317?q=80&w=1887&auto=format&fit=crop'
+
     return render(request, "by_receipt.html", {"order": order})
 

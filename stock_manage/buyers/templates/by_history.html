@@ -58,27 +58,80 @@
                     </div>
                     <p class="text-[9px] uppercase tracking-[0.2em] font-bold text-gray-400">Order {{ order.order_number }}</p>
                 </div>
+
+                <!-- Order Tracker -->
+                <div class="px-8 py-10 bg-white border-b border-gray-50">
+                    <div class="relative flex items-center justify-between w-full max-w-3xl mx-auto">
+                        <!-- Progress Line Background -->
+                        <div class="absolute left-0 top-[22px] h-[3px] w-full bg-gray-100 -z-0"></div>
+                        
+                        <!-- Dynamic Progress Line -->
+                        <div class="absolute left-0 top-[22px] h-[3px] bg-gradient-to-r from-teal-400 via-orange-400 to-green-500 -z-0 transition-all duration-1000"
+                             style="width: {% if order.status == 'shipped' %}50%{% elif order.status == 'delivered' %}100%{% else %}0%{% endif %};">
+                        </div>
+
+                        <!-- Step 1: Order Placed -->
+                        <div class="relative z-10 flex flex-col items-center gap-3">
+                            <div class="w-11 h-11 rounded-full border-4 border-white shadow-md flex items-center justify-center bg-teal-400 text-white">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[9px] uppercase font-bold tracking-widest text-primary">Order Placed</span>
+                        </div>
+
+                        <!-- Step 2: In Transit -->
+                        <div class="relative z-10 flex flex-col items-center gap-3">
+                            <div class="w-11 h-11 rounded-full border-4 border-white shadow-md flex items-center justify-center transition-all duration-500 {% if order.status == 'shipped' or order.status == 'delivered' %}bg-orange-400 text-white{% else %}bg-gray-100 text-gray-300{% endif %}">
+                                <i data-lucide="truck" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[9px] uppercase font-bold tracking-widest {% if order.status == 'shipped' or order.status == 'delivered' %}text-primary{% else %}text-gray-300{% endif %}">In Transit</span>
+                        </div>
+
+                        <!-- Step 3: Completed -->
+                        <div class="relative z-10 flex flex-col items-center gap-3">
+                            <div class="w-11 h-11 rounded-full border-4 border-white shadow-md flex items-center justify-center transition-all duration-500 {% if order.status == 'delivered' %}bg-green-500 text-white{% else %}bg-gray-100 text-gray-300{% endif %}">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[9px] uppercase font-bold tracking-widest {% if order.status == 'delivered' %}text-primary{% else %}text-gray-300{% endif %}">Completed</span>
+                        </div>
+                    </div>
+                    
+                    {% if order.status == 'cancelled' %}
+                    <div class="mt-8 text-center">
+                        <span class="bg-red-50 text-red-500 text-[10px] uppercase font-bold tracking-[0.2em] px-6 py-2 rounded-full border border-red-100">
+                            Order Cancelled - Tracker Hidden
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+
                 <div class="p-8 flex flex-col md:flex-row items-center justify-between gap-10">
-                    <div class="flex items-center space-x-6">
+                    <a href="{% url 'by_order_receipt' order.id %}" class="flex items-center space-x-6 group hover:cursor-pointer flex-1">
                         <div class="flex -space-x-4">
                             {% for item in order.items.all|slice:":2" %}
-                            <img src="{{ item.image_url|default:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=100' }}" class="w-16 h-20 object-cover rounded-lg border-2 border-white shadow-md">
+                            <img src="{{ item.image_url|default:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=100' }}" class="w-16 h-20 object-cover rounded-lg border-2 border-white shadow-md group-hover:scale-105 transition-transform">
                             {% endfor %}
                             {% if order.items.count > 2 %}
                             <div class="w-16 h-20 rounded-lg border-2 border-white shadow-md bg-brandCream flex items-center justify-center text-[10px] font-bold text-gray-400">+{{ order.items.count|add:"-2" }}</div>
                             {% endif %}
                         </div>
                         <div>
-                            <h4 class="text-sm font-semibold mb-1">
+                            <h4 class="text-sm font-semibold mb-1 group-hover:text-accent transition-colors">
                                 {{ order.items.first.product_name }}
                                 {% if order.items.count > 1 %} + {{ order.items.count|add:"-1" }} other item{% if order.items.count > 2 %}s{% endif %}{% endif %}
                             </h4>
                             <p class="text-[10px] text-gray-400 uppercase tracking-widest">Order Handled by LUXE Concierge</p>
                         </div>
-                    </div>
+                    </a>
                     <div class="flex gap-4">
                         <a href="{% url 'by_order_receipt' order.id %}" class="bg-primary text-white px-8 py-3 rounded-xl text-[9px] uppercase tracking-widest font-bold hover:bg-accent transition-all">View Receipt</a>
-                        <button class="border border-gray-200 px-8 py-3 rounded-xl text-[9px] uppercase tracking-widest font-bold hover:bg-gray-50 transition-all">Download Invoice</button>
+                            <div class="flex items-center gap-4">
+                                {% if order.status == 'confirmed' or order.status == 'processing' %}
+                                <button type="button" onclick="openCancelModal('{{ order.id }}', '{% url 'by_cancel_order' order.id %}')" 
+                                        class="border border-red-100 px-8 py-3 rounded-xl text-[9px] uppercase tracking-widest font-bold text-red-400 hover:bg-rose-50 hover:border-red-200 transition-all">
+                                    Cancel Order
+                                </button>
+                                {% endif %}
+                            </div>
                     </div>
                 </div>
             </div>
@@ -97,3 +150,71 @@
     </div>
 </main>
 {% endblock buyer_content %}
+
+{% block extra_js %}
+<!-- Cancellation Modal -->
+<div id="cancelModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeCancelModal()"></div>
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl relative z-10 overflow-hidden animate-in zoom-in-95 duration-300">
+        <div class="p-8 pb-4 flex justify-between items-center">
+            <h3 class="text-xl font-serif font-bold">Cancellation Reason</h3>
+            <button onclick="closeCancelModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        
+        <form id="cancelOrderForm" method="POST" class="p-8 pt-4">
+            {% csrf_token %}
+            <div class="space-y-4 mb-8">
+                <label class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 cursor-pointer transition-all border border-transparent hover:border-gray-100 group">
+                    <input type="radio" name="reason" value="Do Not Need It Anymore" required class="w-5 h-5 accent-primary">
+                    <span class="text-xs font-bold text-gray-600 group-hover:text-primary transition-colors">Do Not Need It Anymore</span>
+                </label>
+                <label class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 cursor-pointer transition-all border border-transparent hover:border-gray-100 group">
+                    <input type="radio" name="reason" value="Could Not Apply a Discount/Promo Code" class="w-5 h-5 accent-primary">
+                    <span class="text-xs font-bold text-gray-600 group-hover:text-primary transition-colors">Could Not Apply a Discount/Promo Code</span>
+                </label>
+                <label class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 cursor-pointer transition-all border border-transparent hover:border-gray-100 group">
+                    <input type="radio" name="reason" value="Ordered the Wrong Shade/Product" class="w-5 h-5 accent-primary">
+                    <span class="text-xs font-bold text-gray-600 group-hover:text-primary transition-colors">Ordered the Wrong Shade/Product</span>
+                </label>
+                <label class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 cursor-pointer transition-all border border-transparent hover:border-gray-100 group">
+                    <input type="radio" name="reason" value="Found a Better Alternative" class="w-5 h-5 accent-primary">
+                    <span class="text-xs font-bold text-gray-600 group-hover:text-primary transition-colors">Found a Better Alternative</span>
+                </label>
+                <label class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 cursor-pointer transition-all border border-transparent hover:border-gray-100 group">
+                    <input type="radio" name="reason" value="Incorrect Delivery Address" class="w-5 h-5 accent-primary">
+                    <span class="text-xs font-bold text-gray-600 group-hover:text-primary transition-colors">Incorrect Delivery Address</span>
+                </label>
+                <label class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 cursor-pointer transition-all border border-transparent hover:border-gray-100 group">
+                    <input type="radio" name="reason" value="Delivery Time Too Long" class="w-5 h-5 accent-primary">
+                    <span class="text-xs font-bold text-gray-600 group-hover:text-primary transition-colors">Delivery Time Too Long</span>
+                </label>
+            </div>
+
+            <div class="flex gap-4">
+                <button type="button" onclick="closeCancelModal()" class="flex-1 bg-gray-100 text-gray-600 py-4 rounded-2xl text-[10px] uppercase tracking-widest font-bold hover:bg-gray-200 transition-all">Don't Cancel</button>
+                <button type="submit" class="flex-1 bg-primary text-white py-4 rounded-2xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all">Next</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCancelModal(orderId, actionUrl) {
+    const modal = document.getElementById('cancelModal');
+    const form = document.getElementById('cancelOrderForm');
+    form.action = actionUrl;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCancelModal() {
+    const modal = document.getElementById('cancelModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+}
+</script>
+{% endblock extra_js %}

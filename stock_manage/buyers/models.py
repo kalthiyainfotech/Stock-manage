@@ -18,6 +18,39 @@ class Buyer(models.Model):
     def __str__(self):
         return self.email
 
+class Address(models.Model):
+    ADDRESS_TYPE_CHOICES = [
+        ('home', 'Home'),
+        ('office', 'Office'),
+        ('other', 'Other'),
+    ]
+    buyer = models.ForeignKey(Buyer, on_delete=models.CASCADE, related_name="addresses")
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    email = models.EmailField()
+    phone = models.CharField(max_length=15)
+    address = models.TextField()
+    address_line2 = models.CharField(max_length=255, blank=True, null=True)
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+    postal_code = models.CharField(max_length=20)
+    country = models.CharField(max_length=100)
+    address_type = models.CharField(max_length=20, choices=ADDRESS_TYPE_CHOICES, default='home')
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if self.is_default:
+            # Set all other addresses for this buyer to false
+            Address.objects.filter(buyer=self.buyer).update(is_default=False)
+        elif not Address.objects.filter(buyer=self.buyer, is_default=True).exists():
+            # If no default exists, make this the default
+            self.is_default = True
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} - {self.address_type}"
+
 
 class CartItem(models.Model):
     buyer = models.ForeignKey(
@@ -42,7 +75,7 @@ class CartItem(models.Model):
 
 class Order(models.Model):
     ORDER_STATUS_CHOICES = [
-        ('pending', 'Pending'),
+        ('confirmed', 'Confirmed'),
         ('processing', 'Processing'),
         ('shipped', 'Shipped'),
         ('delivered', 'Delivered'),
@@ -95,10 +128,14 @@ class Order(models.Model):
     shipping_country = models.CharField(max_length=100, blank=True, null=True)
     
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    coupon = models.ForeignKey('admin_panel.Coupon', on_delete=models.SET_NULL, null=True, blank=True)
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2)
     payment_method = models.CharField(max_length=50, choices=PAYMENT_METHOD_CHOICES)
     order_notes = models.TextField(blank=True, null=True)
-    status = models.CharField(max_length=20, choices=ORDER_STATUS_CHOICES, default='pending')
+    status = models.CharField(max_length=20, choices=ORDER_STATUS_CHOICES, default='confirmed')
+    cancellation_reason = models.TextField(null=True, blank=True)
+    delivery_time_slot = models.CharField(max_length=100, blank=True, null=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

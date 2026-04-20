@@ -22,7 +22,6 @@ urlpatterns = [
     path("shop/", by_shop, name="by_shop"),
     path("shop/api/", by_shop_api, name="by_shop_api"),
     path("wishlist/toggle/<int:variant_id>/", toggle_wishlist_api, name="by_toggle_wishlist_api"),
-    path("thankyou/", by_thankyou, name="by_thankyou"),
     path("logout/", by_logout, name="by_logout"),
     path("cart/remove/<int:item_id>/", remove_from_cart, name="by_remove_from_cart"),
     path("checkout/place-order/", place_order, name="by_place_order"),
@@ -32,5 +31,8 @@ urlpatterns = [
     path("order/<int:order_id>/return/", by_return_order, name="by_return_order"),
     path("order/<int:order_id>/cancel/", by_cancel_order, name="by_cancel_order"),
     path("order/<int:order_id>/items/", by_order_items_api, name="by_order_items_api"),
+    path("address/<int:address_id>/delete/", delete_address, name="by_address_delete"),
     path("order/<int:order_id>/receipt/", by_order_receipt, name="by_order_receipt"),
+    path("coupon/apply/", by_apply_coupon, name="by_apply_coupon"),
+    path("coupon/remove/", by_remove_coupon, name="by_remove_coupon"),
 ]

@@ -31,17 +31,17 @@
             <div class="space-y-4">
                 <h3 class="text-[10px] uppercase tracking-widest font-bold text-accent">Billed To</h3>
                 <div class="space-y-1">
-                    <p class="font-bold">{{ order.customer_name }}</p>
-                    <p class="text-sm text-gray-500">{{ order.user.email }}</p>
-                    <p class="text-sm text-gray-500">{{ order.phone_number }}</p>
+                    <p class="font-bold">{{ order.first_name }} {{ order.last_name }}</p>
+                    <p class="text-sm text-gray-500">{{ order.email }}</p>
+                    <p class="text-sm text-gray-500">{{ order.phone }}</p>
                 </div>
             </div>
             <div class="space-y-4">
                 <h3 class="text-[10px] uppercase tracking-widest font-bold text-accent">Shipping Address</h3>
                 <div class="space-y-1">
-                    <p class="text-sm text-gray-500">{{ order.customer_address }}</p>
-                    <p class="text-sm text-gray-500">{{ order.city }} - {{ order.pincode }}</p>
-                    <p class="text-sm text-gray-500">India</p>
+                    <p class="text-sm text-gray-500">{{ order.address }}</p>
+                    <p class="text-sm text-gray-500">{{ order.city }} - {{ order.postal_code }}</p>
+                    <p class="text-sm text-gray-500">{{ order.country }}</p>
                 </div>
             </div>
         </div>
@@ -61,12 +61,12 @@
                     {% for item in order.items.all %}
                     <tr>
                         <td class="py-8">
-                            <p class="font-serif text-lg leading-tight">{{ item.product_variant.product.name }}</p>
-                            <p class="text-xs text-gray-400 mt-1 uppercase tracking-widest">{{ item.product_variant.color.name }} / {{ item.product_variant.size.name }}</p>
+                            <p class="font-serif text-lg leading-tight">{{ item.product_name }}</p>
+                            <p class="text-xs text-gray-400 mt-1 uppercase tracking-widest">{{ item.variant.color.name }} / {{ item.variant.size.name }}</p>
                         </td>
-                        <td class="py-8 text-center font-bold">{{ item.quantity|stringformat:"02d" }}</td>
+                        <td class="py-8 text-center font-bold">{{ item.quantity }}</td>
                         <td class="py-8 text-right font-medium">₹{{ item.price }}</td>
-                        <td class="py-8 text-right font-bold text-accent">₹{{ item.total_price }}</td>
+                        <td class="py-8 text-right font-bold text-accent">₹{{ item.total }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -80,7 +80,7 @@
                 <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 w-full">
                     <div class="flex items-center space-x-3 text-xs">
                         <i data-lucide="credit-card" class="w-4 h-4 text-accent"></i>
-                        <span class="font-bold">Secured Online Payment</span>
+                        <span class="font-bold">{{ order.get_payment_method_display }}</span>
                     </div>
                 </div>
             </div>
@@ -88,15 +88,21 @@
             <div class="w-full md:w-80 space-y-4">
                 <div class="flex justify-between text-sm">
                     <span class="text-gray-500 uppercase tracking-widest text-[10px] font-bold">Subtotal</span>
-                    <span class="font-bold">₹{{ order.total_bill }}</span>
+                    <span class="font-bold">₹{{ order.subtotal }}</span>
                 </div>
+                {% if order.coupon %}
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500 uppercase tracking-widest text-[10px] font-bold">Discount ({{ order.coupon.code }})</span>
+                    <span class="font-bold text-emerald-600">-₹{{ order.discount_amount }}</span>
+                </div>
+                {% endif %}
                 <div class="flex justify-between text-sm">
                     <span class="text-gray-500 uppercase tracking-widest text-[10px] font-bold">Shipping</span>
                     <span class="text-accent font-bold">FREE</span>
                 </div>
                 <div class="pt-8 border-t border-primary flex justify-between items-center">
                     <span class="font-serif text-xl">Grand Total</span>
-                    <span class="text-3xl font-serif text-accent">₹{{ order.total_bill }}</span>
+                    <span class="text-3xl font-serif text-accent">₹{{ order.total }}</span>
                 </div>
             </div>
         </div>

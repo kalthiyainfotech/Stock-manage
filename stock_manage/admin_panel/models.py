@@ -540,3 +540,29 @@ class Slider(models.Model):
 
     def __str__(self):
         return self.title
+
+class Coupon(models.Model):
+    DISCOUNT_TYPE_CHOICES = [
+        ('percentage', 'Percentage (%)'),
+        ('flat', 'Flat amount (₹)'),
+    ]
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=50, unique=True)
+    discount_type = models.CharField(max_length=20, choices=DISCOUNT_TYPE_CHOICES)
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2)
+    min_order_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    usage_limit = models.PositiveIntegerField(default=1, help_text="Total number of times this coupon can be used")
+    times_used = models.PositiveIntegerField(default=0)
+    status = models.BooleanField(default=True, verbose_name="Active")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def usage_percentage(self):
+        if self.usage_limit > 0:
+            return min(100, (self.times_used / self.usage_limit) * 100)
+        return 0
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"

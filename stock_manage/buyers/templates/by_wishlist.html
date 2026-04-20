@@ -40,7 +40,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
             {% for item in wishlist_items %}
             <div class="group flex flex-col bg-white rounded-2xl lg:rounded-[2rem] overflow-hidden border border-gray-100 hover:shadow-3xl transition-all duration-500 relative">
-                <a href="{% url 'by_wishlist_remove' item.id %}" class="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors z-10 bg-white/80 p-2 rounded-full shadow-sm backdrop-blur-md">
+                <a href="{% url 'by_wishlist_remove' item.id %}" class="remove-wishlist-btn absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors z-10 bg-white/80 p-2 rounded-full shadow-sm backdrop-blur-md" data-item-id="{{ item.id }}">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </a>
 
@@ -95,3 +95,57 @@
     </div>
 </main>
 {% endblock buyer_content %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const removeButtons = document.querySelectorAll('.remove-wishlist-btn');
+        
+        removeButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const url = this.getAttribute('href');
+                const card = this.closest('.group'); // The product card container
+                
+                fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Smoothly remove the card from the UI
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.9)';
+                        
+                        setTimeout(() => {
+                            card.remove();
+                            
+                            // Update count in header
+                            const countSpan = document.querySelector('h1 span.text-gray-400');
+                            if (countSpan) {
+                                let currentCount = parseInt(countSpan.textContent.match(/\d+/)[0]);
+                                currentCount = Math.max(0, currentCount - 1);
+                                countSpan.textContent = `(${currentCount} Items)`;
+                                
+                                // If zero, refresh to show empty state
+                                if (currentCount === 0) {
+                                    location.reload();
+                                }
+                            }
+                        }, 300);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // Fallback to normal navigation if AJAX fails
+                    window.location.href = url;
+                });
+            });
+        });
+    });
+</script>
+{% endblock extra_js %}

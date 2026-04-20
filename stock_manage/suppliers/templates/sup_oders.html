@@ -70,14 +70,14 @@
                         </td>
                         <td class="px-4 py-3 align-middle text-center">
                             <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full text-xs
-                                {% if order.status == 'pending' %} bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200
+                                {% if order.status == 'confirmed' %} bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200
                                 {% elif order.status == 'processing' %} bg-sky-50 text-sky-700 ring-1 ring-sky-200
                                 {% elif order.status == 'shipped' %} bg-purple-50 text-purple-700 ring-1 ring-purple-200
                                 {% elif order.status == 'delivered' %} bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200
                                 {% elif order.status == 'cancelled' %} bg-rose-50 text-rose-700 ring-1 ring-rose-200
                                 {% endif %}">
                                 <span class="h-1.5 w-1.5 rounded-full
-                                    {% if order.status == 'pending' %} bg-yellow-500
+                                    {% if order.status == 'confirmed' %} bg-yellow-500
                                     {% elif order.status == 'processing' %} bg-sky-500
                                     {% elif order.status == 'shipped' %} bg-purple-500
                                     {% elif order.status == 'delivered' %} bg-emerald-500
@@ -88,13 +88,6 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 align-middle text-center">
-                            {% if order.status == 'return_requested' or order.status == 'returned' %}
-                                <a href="{% url 'supplier_returns' %}"
-                                   class="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                    <span>Manage in Return Orders</span>
-                                </a>
-                            {% else %}
                                 <form method="post" action="{% url 'sup_update_order_status' order.id %}" class="inline-flex items-center gap-2 justify-center flex-wrap">
                                     {% csrf_token %}
                                     <select name="status"
@@ -109,7 +102,6 @@
                                         <span>Update</span>
                                     </button>
                                 </form>
-                            {% endif %}
                             <div class="mt-2 inline-flex items-center justify-center gap-2">
                                 <button
                                     onclick="openOrderModal('orderModal{{ order.id }}')"
@@ -161,6 +153,9 @@
                     <div class="text-sm text-slate-600">Placed: {{ order.created_at|date:"M d, Y H:i" }}</div>
                     <div class="text-sm text-slate-600">Payment: {{ order.get_payment_method_display }}</div>
                     <div class="text-sm text-slate-600">Status: {{ order.get_status_display }}</div>
+                    {% if order.status == 'cancelled' and order.cancellation_reason %}
+                    <div class="text-sm font-bold text-rose-600 bg-rose-50 p-2 rounded-lg mt-2">Reason: {{ order.cancellation_reason }}</div>
+                    {% endif %}
                     <div class="text-sm font-semibold text-slate-900">Total: ₹{{ order.total|intcomma }}</div>
                 </div>
                 <div class="space-y-1">
@@ -283,7 +278,7 @@ if (supplierOrderSearchInput && supOrdersTBody) {
     function pill(status) {
         var base = 'inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full text-xs ';
         var dot = '';
-        if (status === 'pending') { base += 'bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200'; dot='bg-yellow-500'; }
+        if (status === 'confirmed') { base += 'bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200'; dot='bg-yellow-500'; }
         else if (status === 'processing') { base += 'bg-sky-50 text-sky-700 ring-1 ring-sky-200'; dot='bg-sky-500'; }
         else if (status === 'shipped') { base += 'bg-purple-50 text-purple-700 ring-1 ring-purple-200'; dot='bg-purple-500'; }
         else if (status === 'delivered') { base += 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'; dot='bg-emerald-500'; }
@@ -292,9 +287,8 @@ if (supplierOrderSearchInput && supOrdersTBody) {
         return '<span class="'+base+'"><span class="h-1.5 w-1.5 rounded-full '+dot+'"></span>'+status+'</span>';
     }
     function rowHtml(o) {
-        if (o.status === 'return_requested' || o.status === 'returned') return '';
         var select = '<select data-status-select class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">'+
-            '<option value="pending" '+(o.status==='pending'?'selected':'')+'>Pending</option>'+
+            '<option value="confirmed" '+(o.status==='confirmed'?'selected':'')+'>Confirmed</option>'+
             '<option value="processing" '+(o.status==='processing'?'selected':'')+'>Processing</option>'+
             '<option value="shipped" '+(o.status==='shipped'?'selected':'')+'>Shipped</option>'+
             '<option value="delivered" '+(o.status==='delivered'?'selected':'')+'>Delivered</option>'+
@@ -351,11 +345,6 @@ if (supplierOrderSearchInput && supOrdersTBody) {
         var tbody = document.getElementById('supOrdersTableBody');
         function upsert(o) {
             if (!tbody || !o || !o.id) return;
-            if (o.status === 'return_requested' || o.status === 'returned') {
-                var row = tbody.querySelector('tr[data-order-id="'+o.id+'"]');
-                if (row) row.remove();
-                return;
-            }
             var row = tbody.querySelector('tr[data-order-id="'+o.id+'"]');
             var html = rowHtml(o);
             if (html === '') { if (row) row.remove(); return; }

@@ -65,4 +65,8 @@ urlpatterns = [
     path('sliders/edit/<int:id>/', edit_slider, name='edit_slider'),
     path('sliders/delete/<int:id>/', delete_slider, name='delete_slider'),
     path('sliders/toggle/<int:id>/', toggle_slider_status, name='toggle_slider_status'),
+    path('auth_coupons/', auth_coupons, name='auth_coupons'),
+    path('add-coupon/', add_coupon, name='add_coupon'),
+    path('coupon/edit/<int:id>/', edit_coupon, name='edit_coupon'),
+    path('coupon/delete/<int:id>/', delete_coupon, name='delete_coupon'),
 ]

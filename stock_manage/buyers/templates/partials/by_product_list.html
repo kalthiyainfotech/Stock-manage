@@ -26,10 +26,10 @@
             <!-- Middle: Details -->
             <div class="flex-grow p-4 lg:p-8 flex flex-col justify-between min-w-0">
                 <div>
-                    <p class="text-[7px] lg:text-[9px] uppercase tracking-[0.2em] lg:tracking-[0.4em] text-accent font-black mb-1 shrink-0 line-clamp-1">
+                    <p class="text-[7px] lg:text-[9px] uppercase tracking-[0.2em] lg:tracking-[0.4em] text-accent font-black mb-1 shrink-0 line-clamp-2">
                         {{ item.product.brand.name }} <span class="hidden lg:inline">· {{ item.product.brand.subcetegory.category.name }}</span>
                     </p>
-                    <h4 class="text-xs lg:text-2xl font-serif mb-1 lg:mb-2 leading-tight line-clamp-1">
+                    <h4 class="text-sm lg:text-2xl font-serif mb-1 lg:mb-2 leading-tight line-clamp-2 min-h-[2.4em] lg:min-h-0">
                         <a href="{% url 'by_product' product_slug=item.product.slug variant_uid=item.uid %}" class="hover:text-accent transition-colors">{{ item.product.name }}</a>
                     </h4>
                     
@@ -43,7 +43,7 @@
                     <!-- Features (Desktop only) -->
                     <ul class="hidden lg:block space-y-1 mb-4">
                         {% for spec in item.specs.all|slice:":3" %}
-                        <li class="flex items-start text-[11px] text-gray-500 font-light line-clamp-1">
+                        <li class="flex items-start text-[11px] text-gray-500 font-light line-clamp-2">
                             <span class="w-1 h-1 bg-accent/40 rounded-full mt-1.5 mr-2 shrink-0"></span>
                             {{ spec.name }}: {{ spec.value }}
                         </li>

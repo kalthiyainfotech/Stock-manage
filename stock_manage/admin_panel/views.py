@@ -10,7 +10,7 @@ from buyers.models import Buyer, Order, OrderItem
 from decimal import Decimal
 import calendar
 from datetime import date
-from django.db.models import Sum, Count, F
+from django.db.models import Sum, Count, F, Q
 from django.db.models.functions import TruncMonth
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
@@ -51,11 +51,11 @@ def auth_dashboard(request):
         'workers_count': Workers.objects.count(),
         'buyers_count': Buyer.objects.count(),
         'inventory_count': ProductVariant.objects.count(),
-        'orders_count': Order.objects.count(),
+        'orders_count': Order.objects.filter(Q(payment_method='cash_on_delivery') | Q(payment_status='paid')).count(),
         'contacts_count': Contact.objects.count(),
     }
 
-    recent_orders = Order.objects.select_related('buyer').order_by('-created_at')[:5]
+    recent_orders = Order.objects.filter(Q(payment_method='cash_on_delivery') | Q(payment_status='paid')).select_related('buyer').order_by('-created_at')[:5]
     recent_contacts = Contact.objects.order_by('-created_at')[:5]
     categories = Category.objects.all().order_by('name')
     subcategories = Subcetegory.objects.select_related('category').order_by('category__name', 'name')
@@ -1295,7 +1295,7 @@ def delete_contact(request, id):
 @never_cache
 @login_required(login_url='auth_login')
 def auth_order(request):
-    orders_list = Order.objects.select_related('buyer').prefetch_related('items').all().order_by('-created_at')
+    orders_list = Order.objects.filter(Q(payment_method='cash_on_delivery') | Q(payment_status='paid')).select_related('buyer').prefetch_related('items').all().order_by('-created_at')
     
     paginator = Paginator(orders_list, 10)
     page_number = request.GET.get('page')
@@ -1443,5 +1443,55 @@ def auth_profile(request):
         profile.save()
         messages.success(request, "Admin Profile updated successfully")
         return redirect(request.META.get('HTTP_REFERER', 'auth_dashboard'))
+
+
+@never_cache
+@login_required(login_url='auth_login')
+def auth_coupons(request):
+    coupons = Coupon.objects.all().order_by('-id')
+    return render(request, 'auth_coupons.html', {'coupons': coupons})
+
+@never_cache
+@login_required(login_url='auth_login')
+def add_coupon(request):
+    if request.method == "POST":
+        Coupon.objects.create(
+            name=request.POST.get('name'),
+            code=request.POST.get('code', '').upper(),
+            discount_type=request.POST.get('discount_type'),
+            discount_value=request.POST.get('discount_value') or 0,
+            min_order_amount=request.POST.get('min_order_amount') or 0,
+            start_date=request.POST.get('start_date'),
+            end_date=request.POST.get('end_date'),
+            usage_limit=request.POST.get('usage_limit') or 1,
+            status=request.POST.get('status') == 'on' or request.POST.get('status') == 'True'
+        )
+        messages.success(request, "Coupon added successfully")
+    return redirect('auth_coupons')
+
+@never_cache
+@login_required(login_url='auth_login')
+def edit_coupon(request, id):
+    coupon = get_object_or_404(Coupon, id=id)
+    if request.method == "POST":
+        coupon.name = request.POST.get('name')
+        coupon.code = request.POST.get('code', '').upper()
+        coupon.discount_type = request.POST.get('discount_type')
+        coupon.discount_value = request.POST.get('discount_value') or 0
+        coupon.min_order_amount = request.POST.get('min_order_amount') or 0
+        coupon.start_date = request.POST.get('start_date')
+        coupon.end_date = request.POST.get('end_date')
+        coupon.usage_limit = request.POST.get('usage_limit') or 1
+        coupon.status = request.POST.get('status') == 'on' or request.POST.get('status') == 'True'
+        coupon.save()
+        messages.success(request, "Coupon updated successfully")
+    return redirect('auth_coupons')
+
+@never_cache
+@login_required(login_url='auth_login')
+def delete_coupon(request, id):
+    Coupon.objects.filter(id=id).delete()
+    messages.success(request, "Coupon deleted successfully")
+    return redirect('auth_coupons')
         
     return redirect(request.META.get('HTTP_REFERER', 'auth_dashboard'))

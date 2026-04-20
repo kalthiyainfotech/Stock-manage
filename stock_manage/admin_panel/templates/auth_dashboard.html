@@ -223,7 +223,7 @@
                             <td class="px-4 py-3 text-sm text-gray-900 font-semibold">₹{{ o.total|intcomma }}</td>
                             <td class="px-4 py-3 text-sm">
                                 <span class="px-2 py-1 text-xs rounded
-                                    {% if o.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                    {% if o.status == 'confirmed' %}bg-yellow-100 text-yellow-800
                                     {% elif o.status == 'processing' %}bg-blue-100 text-blue-800
                                     {% elif o.status == 'shipped' %}bg-purple-100 text-purple-800
                                     {% elif o.status == 'delivered' %}bg-green-100 text-green-800
@@ -364,7 +364,7 @@
 
         function getStatusClass(status) {
             switch (status) {
-                case 'pending': return 'bg-yellow-100 text-yellow-800';
+                case 'confirmed': return 'bg-yellow-100 text-yellow-800';
                 case 'processing': return 'bg-blue-100 text-blue-800';
                 case 'shipped': return 'bg-purple-100 text-purple-800';
                 case 'delivered': return 'bg-green-100 text-green-800';

@@ -19,7 +19,7 @@
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </a>
                     <div class="w-32 h-40 flex-shrink-0">
-                        <img src="{{ item.image_url|default:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=200' }}" class="w-full h-full object-cover rounded-xl">
+                        <img src="{{ item.image_url }}" alt="{{ item.variant.product.name }}" class="w-full h-full object-cover rounded-xl">
                     </div>
                     <div class="flex-grow w-full">
                         <p class="text-[10px] uppercase text-gray-400 tracking-widest mb-1">{{ item.variant.product.brand.name }}</p>
@@ -40,16 +40,7 @@
                 {% endfor %}
             </form>
 
-            <!-- Cart Footer Actions -->
-            <div class="pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between gap-6">
-                <div class="flex-grow max-w-sm">
-                    <label class="block text-[10px] uppercase tracking-widest font-bold mb-4">Promotional Code</label>
-                    <div class="flex gap-2">
-                        <input type="text" placeholder="Enter code" class="flex-grow bg-gray-50 border-none px-6 py-4 rounded-xl text-sm outline-none focus:ring-1 focus:ring-accent">
-                        <button type="button" class="bg-primary text-white px-8 py-4 text-[10px] uppercase tracking-widest font-bold rounded-xl">Apply</button>
-                    </div>
-                </div>
-            </div>
+            
         </div>
 
         <!-- Order Summary Sidebar -->

@@ -16,13 +16,7 @@
                 <p class="text-gray-400 text-sm">Please enter your credentials to access your world.</p>
             </div>
 
-            {% if messages %}
-                {% for message in messages %}
-                <div class="mb-8 p-4 rounded-2xl bg-red-50 text-red-700 text-[10px] uppercase font-bold tracking-widest text-center">
-                    {{ message }}
-                </div>
-                {% endfor %}
-            {% endif %}
+
 
             <form action="{% url 'by_login' %}" method="POST" class="space-y-8">
                 {% csrf_token %}

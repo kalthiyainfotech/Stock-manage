@@ -36,14 +36,7 @@
 
         <!-- Dashboard Content -->
         <div class="flex-grow space-y-8 lg:space-y-12 w-full">
-            <!-- Messages -->
-            {% if messages %}
-                {% for message in messages %}
-                <div class="p-4 rounded-2xl {% if message.tags == 'success' %}bg-green-50 text-green-700{% else %}bg-red-50 text-red-700{% endif %} text-[10px] uppercase font-bold tracking-widest">
-                    {{ message }}
-                </div>
-                {% endfor %}
-            {% endif %}
+
 
             <!-- Personal Info -->
             <section class="bg-white p-6 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-gray-50 flex flex-col w-full">

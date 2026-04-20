@@ -66,14 +66,12 @@ def sup_dash(request):
         ).order_by("-created_at")
         delivered_count = Order.objects.filter(status="delivered").count()
         shipped_count = Order.objects.filter(status="shipped").count()
-        return_requested_count = Order.objects.filter(status="return_requested").count()
         context = {
             'supplier': supplier,
             'orders': orders,
             'ORDER_STATUS_CHOICES': Order.ORDER_STATUS_CHOICES,
             'delivered_count': delivered_count,
             'shipped_count': shipped_count,
-            'return_requested_count': return_requested_count,
         }
         return render(request, 'sup_dash.html', context)
     except Suppliers.DoesNotExist:
@@ -85,14 +83,12 @@ def sup_dash(request):
 def sup_dash_stats_api(request):
     delivered_count = Order.objects.filter(status="delivered").count()
     shipped_count = Order.objects.filter(status="shipped").count()
-    return_requested_count = Order.objects.filter(status="return_requested").count()
     total_orders = Order.objects.count()
     
     return JsonResponse({
         "total_orders": total_orders,
         "delivered_count": delivered_count,
         "shipped_count": shipped_count,
-        "return_requested_count": return_requested_count,
     })
 
 @never_cache
@@ -117,26 +113,7 @@ def sup_orders(request):
         messages.error(request, "Supplier account not found", extra_tags="supplier")
         return redirect('supplier_login')
 
-@never_cache
-@supplier_login_required
-def sup_return_orders(request):
-    supplier_id = request.session.get('supplier_id')
-    try:
-        supplier = Suppliers.objects.get(id=supplier_id)
-        orders = Order.objects.filter(status__in=["return_requested", "returned"]).prefetch_related(
-            "items",
-            "items__variant",
-            "items__variant__product"
-        ).annotate(total_items=Sum("items__quantity")).order_by("-created_at")
-        context = {
-            'supplier': supplier,
-            'orders': orders,
-            'ORDER_STATUS_CHOICES': Order.ORDER_STATUS_CHOICES
-        }
-        return render(request, 'sup_cel_orders.html', context)
-    except Suppliers.DoesNotExist:
-        messages.error(request, "Supplier account not found")
-        return redirect('supplier_login')
+
 
 @never_cache
 @supplier_login_required
