@@ -60,6 +60,7 @@
                 </div>
 
                 <!-- Order Tracker -->
+                {% if order.status != 'cancelled' %}
                 <div class="px-8 py-10 bg-white border-b border-gray-50">
                     <div class="relative flex items-center justify-between w-full max-w-3xl mx-auto">
                         <!-- Progress Line Background -->
@@ -94,15 +95,8 @@
                             <span class="text-[9px] uppercase font-bold tracking-widest {% if order.status == 'delivered' %}text-primary{% else %}text-gray-300{% endif %}">Completed</span>
                         </div>
                     </div>
-                    
-                    {% if order.status == 'cancelled' %}
-                    <div class="mt-8 text-center">
-                        <span class="bg-red-50 text-red-500 text-[10px] uppercase font-bold tracking-[0.2em] px-6 py-2 rounded-full border border-red-100">
-                            Order Cancelled - Tracker Hidden
-                        </span>
-                    </div>
-                    {% endif %}
                 </div>
+                {% endif %}
 
                 <div class="p-8 flex flex-col md:flex-row items-center justify-between gap-10">
                     <a href="{% url 'by_order_receipt' order.id %}" class="flex items-center space-x-6 group hover:cursor-pointer flex-1">
