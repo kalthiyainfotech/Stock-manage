@@ -4,8 +4,8 @@
 <main class="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
     <div class="flex justify-end gap-3 mb-5">
         <button id="openLeaveModal"
-            class="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-slate-800 hover:via-slate-700 hover:to-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 transition">
-            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-xs border border-white/20">
+            class="inline-flex items-center justify-center gap-2 rounded-none bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-slate-800 hover:via-slate-700 hover:to-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 transition">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-none bg-white/10 text-xs border border-white/20">
                 <i class="fa-solid fa-plus"></i>
             </span>
             <span>Add Leave</span>
@@ -13,13 +13,13 @@
     </div>
 
     <div id="leaveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50 px-3 sm:px-6">
-        <div class="relative w-full max-w-2xl rounded-2xl bg-white shadow-xl shadow-slate-300/40 max-h-[90vh] overflow-y-auto">
+        <div class="relative w-full max-w-2xl rounded-none bg-white shadow-xl shadow-slate-300/40 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-4 bg-slate-50/60 rounded-t-2xl">
                 <div>
                     <h2 id="leaveModalTitle" class="text-base sm:text-lg font-semibold text-slate-900">Add Leave</h2>
                     <p class="mt-0.5 text-xs sm:text-sm text-slate-500">Fill the details to create or update a leave.</p>
                 </div>
-                <button id="closeLeaveModal" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                <button id="closeLeaveModal" class="inline-flex h-8 w-8 items-center justify-center rounded-none text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
                     <span class="sr-only">Close</span>
                     ✕
                 </button>
@@ -33,28 +33,28 @@
                             <div class="space-y-1.5">
                                 <label class="text-xs font-medium text-slate-700">Start date</label>
                                 <input id="leaveStart" type="date" name="start_date" required
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
+                                    class="w-full rounded-none border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
                             </div>
                             <div class="space-y-1.5">
                                 <label class="text-xs font-medium text-slate-700">End date</label>
                                 <input id="leaveEnd" type="date" name="end_date" required
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
+                                    class="w-full rounded-none border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
                             </div>
                             <div class="space-y-1.5">
                                 <label class="text-xs font-medium text-slate-700">Start time</label>
                                 <input id="leaveStartTime" type="time" name="start_time" required step="60"
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
+                                    class="w-full rounded-none border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
                             </div>
                             <div class="space-y-1.5">
                                 <label class="text-xs font-medium text-slate-700">End time</label>
                                 <input id="leaveEndTime" type="time" name="end_time" required step="60"
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
+                                    class="w-full rounded-none border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40">
                             </div>
                         </div>
                     </div>
                     <div class="space-y-3">
                         <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Summary</h3>
-                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between">
+                        <div class="rounded-none border border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between">
                             <span class="text-sm font-medium text-slate-700">Total (estimated)</span>
                             <span id="leaveTotalPreview" class="text-sm font-semibold text-slate-900">—</span>
                         </div>
@@ -65,29 +65,29 @@
                             <div class="space-y-3 sm:col-span-2">
                                 <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Leave Category</label>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <label class="group relative flex cursor-pointer rounded-xl border border-slate-200 bg-white p-3 shadow-sm focus:outline-none hover:border-slate-300 transition-all has-[:checked]:border-indigo-500 has-[:checked]:ring-1 has-[:checked]:ring-indigo-500 has-[:checked]:bg-indigo-50/30">
+                                    <label class="group relative flex cursor-pointer rounded-none border border-slate-200 bg-white p-3 shadow-sm focus:outline-none hover:border-slate-300 transition-all has-[:checked]:border-indigo-500 has-[:checked]:ring-1 has-[:checked]:ring-indigo-500 has-[:checked]:bg-indigo-50/30">
                                         <input type="radio" name="category" value="Casual" class="sr-only" checked required>
                                         <div class="flex items-center gap-3">
-                                            <div class="h-5 w-5 rounded-full border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-indigo-600 group-has-[:checked]:bg-white transition-all">
-                                                <div class="h-2.5 w-2.5 rounded-full bg-indigo-600 hidden group-has-[:checked]:block"></div>
+                                            <div class="h-5 w-5 rounded-none border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-indigo-600 group-has-[:checked]:bg-white transition-all">
+                                                <div class="h-2.5 w-2.5 rounded-none bg-indigo-600 hidden group-has-[:checked]:block"></div>
                                             </div>
                                             <span class="text-sm font-bold text-slate-700">Casual</span>
                                         </div>
                                     </label>
-                                    <label class="group relative flex cursor-pointer rounded-xl border border-slate-200 bg-white p-3 shadow-sm focus:outline-none hover:border-slate-300 transition-all has-[:checked]:border-amber-500 has-[:checked]:ring-1 has-[:checked]:ring-amber-500 has-[:checked]:bg-amber-50/30">
+                                    <label class="group relative flex cursor-pointer rounded-none border border-slate-200 bg-white p-3 shadow-sm focus:outline-none hover:border-slate-300 transition-all has-[:checked]:border-amber-500 has-[:checked]:ring-1 has-[:checked]:ring-amber-500 has-[:checked]:bg-amber-50/30">
                                         <input type="radio" name="category" value="Sick" class="sr-only">
                                         <div class="flex items-center gap-3">
-                                            <div class="h-5 w-5 rounded-full border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-amber-600 group-has-[:checked]:bg-white transition-all">
-                                                <div class="h-2.5 w-2.5 rounded-full bg-amber-600 hidden group-has-[:checked]:block"></div>
+                                            <div class="h-5 w-5 rounded-none border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-amber-600 group-has-[:checked]:bg-white transition-all">
+                                                <div class="h-2.5 w-2.5 rounded-none bg-amber-600 hidden group-has-[:checked]:block"></div>
                                             </div>
                                             <span class="text-sm font-bold text-slate-700">Sick</span>
                                         </div>
                                     </label>
-                                    <label class="group relative flex cursor-pointer rounded-xl border border-slate-200 bg-white p-3 shadow-sm focus:outline-none hover:border-slate-300 transition-all has-[:checked]:border-rose-500 has-[:checked]:ring-1 has-[:checked]:ring-rose-500 has-[:checked]:bg-rose-50/30">
+                                    <label class="group relative flex cursor-pointer rounded-none border border-slate-200 bg-white p-3 shadow-sm focus:outline-none hover:border-slate-300 transition-all has-[:checked]:border-rose-500 has-[:checked]:ring-1 has-[:checked]:ring-rose-500 has-[:checked]:bg-rose-50/30">
                                         <input type="radio" name="category" value="Emergency" class="sr-only">
                                         <div class="flex items-center gap-3">
-                                            <div class="h-5 w-5 rounded-full border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-rose-600 group-has-[:checked]:bg-white transition-all">
-                                                <div class="h-2.5 w-2.5 rounded-full bg-rose-600 hidden group-has-[:checked]:block"></div>
+                                            <div class="h-5 w-5 rounded-none border-2 border-slate-300 flex items-center justify-center group-has-[:checked]:border-rose-600 group-has-[:checked]:bg-white transition-all">
+                                                <div class="h-2.5 w-2.5 rounded-none bg-rose-600 hidden group-has-[:checked]:block"></div>
                                             </div>
                                             <span class="text-sm font-bold text-slate-700">Emergency</span>
                                         </div>
@@ -98,17 +98,17 @@
                                 <label class="text-xs font-medium text-slate-700">Reason</label>
                                 <textarea id="leaveReason" name="reason" rows="2" required
                                     placeholder="Reason for leave"
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40 resize-none"></textarea>
+                                    class="w-full rounded-none border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500/40 resize-none"></textarea>
                             </div>
                         </div>
                     </div>
                     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end pt-2 border-t border-slate-100">
                         <button type="button" id="closeLeaveModalBottom"
-                            class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                            class="inline-flex items-center justify-center rounded-none border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
                             Cancel
                         </button>
                         <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800">
+                            class="inline-flex items-center justify-center gap-2 rounded-none bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800">
                             <i class="fa-solid fa-floppy-disk text-xs"></i>
                             <span>Save</span>
                         </button>
@@ -120,7 +120,7 @@
 
     <!-- View Leave Modal -->
     <div id="leaveViewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-        <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+        <div class="relative w-full max-w-lg rounded-none bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
                 <h2 class="text-lg font-bold text-slate-900 tracking-tight">Leave Details</h2>
                 <button onclick="hideViewModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
@@ -148,14 +148,14 @@
                 </div>
                 <div class="space-y-2 pt-4 border-t border-slate-100">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Reason for Leave</p>
-                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 italic text-slate-600 text-sm leading-relaxed" id="viewReason">
+                    <div class="bg-slate-50 rounded-none p-4 border border-slate-100 italic text-slate-600 text-sm leading-relaxed" id="viewReason">
                         —
                     </div>
                 </div>
                 <div id="viewStatus" class="flex justify-center pt-2"></div>
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end">
-                <button onclick="hideViewModal()" class="px-6 py-2 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition-all active:scale-95">
+                <button onclick="hideViewModal()" class="px-6 py-2 bg-slate-900 text-white text-sm font-bold rounded-none hover:bg-slate-800 transition-all active:scale-95">
                     Close
                 </button>
             </div>
@@ -164,17 +164,17 @@
 
     <!-- Delete Confirmation Modal -->
     <div id="leaveDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-        <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl p-6 text-center animate-in fade-in zoom-in duration-200">
-            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-500 mx-auto">
+        <div class="relative w-full max-w-sm rounded-none bg-white shadow-2xl p-6 text-center animate-in fade-in zoom-in duration-200">
+            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-none bg-rose-50 text-rose-500 mx-auto">
                 <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
             </div>
             <h2 class="text-xl font-bold text-slate-900 mb-2">Are you sure?</h2>
             <p class="text-sm text-slate-500 mb-6 px-2">This action cannot be undone. You are about to permanently delete this leave application.</p>
             <div class="flex gap-3">
-                <button id="closeLeaveDelete" class="flex-1 px-4 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors">
+                <button id="closeLeaveDelete" class="flex-1 px-4 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 rounded-none hover:bg-slate-200 transition-colors">
                     No, keep it
                 </button>
-                <a id="confirmLeaveDeleteBtn" class="flex-1 px-4 py-2.5 text-sm font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 transition-colors shadow-lg shadow-rose-200">
+                <a id="confirmLeaveDeleteBtn" class="flex-1 px-4 py-2.5 text-sm font-bold text-white bg-rose-600 rounded-none hover:bg-rose-700 transition-colors shadow-lg shadow-rose-200">
                     Yes, delete
                 </a>
             </div>
@@ -182,7 +182,7 @@
     </div>
 
     <section
-        class="mt-8 rounded-2xl border-0 ring-1 ring-slate-100 bg-white/90 backdrop-blur-md shadow-2xl shadow-indigo-100/40 relative overflow-hidden">
+        class="mt-8 rounded-none border-0 ring-1 ring-slate-100 bg-white/90 backdrop-blur-md shadow-2xl shadow-indigo-100/40 relative overflow-hidden">
         <div class="absolute inset-x-0 top-0 h-1 bg-[#192335]"></div>
 
         <div class="flex flex-col gap-3 px-4 pt-4 pb-3 sm:flex-row sm:items-center sm:justify-between">
@@ -204,7 +204,7 @@
                         id="leaveSearch"
                         type="text"
                         placeholder="Search reason, category, status…"
-                        class="w-full sm:w-72 rounded-xl border-0 bg-slate-50 px-9 py-2.5 text-sm
+                        class="w-full sm:w-72 rounded-none border-0 bg-slate-50 px-9 py-2.5 text-sm
                                text-slate-700 placeholder:text-slate-400 ring-1 ring-inset ring-slate-200
                                focus:bg-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-all duration-200">
                 </label>
@@ -228,7 +228,7 @@
                     <tr data-leave-row data-leave-id="{{ l.id }}" class="hover:bg-slate-50">
                         <td class="px-4 py-3 align-middle text-slate-700 font-medium">{{ l.start_date }} → {{ l.end_date }}</td>
                         <td class="px-4 py-3 align-middle">
-                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-none text-[11px] font-semibold
                                 {% if l.category == 'Casual' %}bg-slate-100 text-slate-800 ring-1 ring-slate-200{% endif %}
                                 {% if l.category == 'Sick' %}bg-amber-100 text-amber-800 ring-1 ring-amber-200{% endif %}
                                 {% if l.category == 'Emergency' %}bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200{% endif %}">
@@ -239,11 +239,11 @@
                             {{ l.total_hm }}{% if l.start_date != l.end_date %} ({{ l.day_count }} days){% endif %}
                         </td>
                         <td class="px-4 py-3 align-middle text-center">
-                            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold
+                            <span class="inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-semibold
                                 {% if l.status == 'Pending' %}bg-amber-50 text-amber-700 ring-1 ring-amber-100{% endif %}
                                 {% if l.status == 'Approved' %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100{% endif %}
                                 {% if l.status == 'Rejected' %}bg-rose-50 text-rose-700 ring-1 ring-rose-100{% endif %}">
-                                <span class="h-1.5 w-1.5 rounded-full
+                                <span class="h-1.5 w-1.5 rounded-none
                                     {% if l.status == 'Pending' %}bg-amber-500{% endif %}
                                     {% if l.status == 'Approved' %}bg-emerald-500{% endif %}
                                     {% if l.status == 'Rejected' %}bg-rose-500{% endif %}"></span>
@@ -263,7 +263,7 @@
                                         '{{ l.day_count }}',
                                         '{{ l.status }}'
                                     )"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition shadow-sm"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition shadow-sm"
                                     title="View Detail">
                                     <i class="fa-solid fa-eye text-xs"></i>
                                 </button>
@@ -277,12 +277,12 @@
                                         '{{ l.category }}',
                                         '{{ l.reason|escapejs }}'
                                     )"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition shadow-sm"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition shadow-sm"
                                     title="Edit">
                                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                                 </button>
                                 <button onclick="openLeaveDelete('{% url 'wk_delete_leave' l.id %}')"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition shadow-sm"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition shadow-sm"
                                     title="Delete">
                                     <i class="fa-solid fa-trash text-xs"></i>
                                 </button>
@@ -322,15 +322,15 @@ function hideLeaveModal() {
 }
 
 function catClass(cat) {
-    if (cat === 'Sick') return 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 ring-1 ring-amber-200';
-    if (cat === 'Emergency') return 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200';
-    return 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-800 ring-1 ring-slate-200';
+    if (cat === 'Sick') return 'inline-flex items-center gap-2 px-3 py-1 rounded-none text-[11px] font-semibold bg-amber-100 text-amber-800 ring-1 ring-amber-200';
+    if (cat === 'Emergency') return 'inline-flex items-center gap-2 px-3 py-1 rounded-none text-[11px] font-semibold bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200';
+    return 'inline-flex items-center gap-2 px-3 py-1 rounded-none text-[11px] font-semibold bg-slate-100 text-slate-800 ring-1 ring-slate-200';
 }
 
 function statusPill(status) {
-    if (status === 'Approved') return '<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Approved</span>';
-    if (status === 'Rejected') return '<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-rose-50 text-rose-700 ring-1 ring-rose-100"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>Rejected</span>';
-    return '<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-amber-50 text-amber-700 ring-1 ring-amber-100"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Pending</span>';
+    if (status === 'Approved') return '<span class="inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100"><span class="h-1.5 w-1.5 rounded-none bg-emerald-500"></span>Approved</span>';
+    if (status === 'Rejected') return '<span class="inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-semibold bg-rose-50 text-rose-700 ring-1 ring-rose-100"><span class="h-1.5 w-1.5 rounded-none bg-rose-500"></span>Rejected</span>';
+    return '<span class="inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-semibold bg-amber-50 text-amber-700 ring-1 ring-amber-100"><span class="h-1.5 w-1.5 rounded-none bg-amber-500"></span>Pending</span>';
 }
 
 function fmt12(t) {
@@ -506,11 +506,11 @@ function recalcTotal() {
             const deleteUrl = `/workers/leave/delete/${leave.id}/`;
             const dayCount = Math.round(((new Date(leave.end_date) - new Date(leave.start_date)) / 86400000) + 1);
             
-            const viewAction = `<button onclick="viewLeaveDetails('${leave.start_date}','${leave.end_date}','${fmt12(leave.start_time)}','${fmt12(leave.end_time)}','${cat}','${(leave.reason || '').replace(/'/g,"\\'") }','${totalHm(leave.total_minutes)}','${dayCount}','${status}')" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition shadow-sm" title="View Detail"><i class="fa-solid fa-eye text-xs"></i></button>`;
+            const viewAction = `<button onclick="viewLeaveDetails('${leave.start_date}','${leave.end_date}','${fmt12(leave.start_time)}','${fmt12(leave.end_time)}','${cat}','${(leave.reason || '').replace(/'/g,"\\'") }','${totalHm(leave.total_minutes)}','${dayCount}','${status}')" class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition shadow-sm" title="View Detail"><i class="fa-solid fa-eye text-xs"></i></button>`;
             
             const editActions = status === 'Pending'
-                ? `<button onclick="openLeaveEdit('${editUrl}','${leave.start_date}','${leave.end_date}','${leave.start_time || ''}','${leave.end_time || ''}','${cat}','${(leave.reason || '').replace(/'/g,"\\'") }')" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition shadow-sm" title="Edit"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
-                   <button onclick="openLeaveDelete('${deleteUrl}')" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition shadow-sm" title="Delete"><i class="fa-solid fa-trash text-xs"></i></button>`
+                ? `<button onclick="openLeaveEdit('${editUrl}','${leave.start_date}','${leave.end_date}','${leave.start_time || ''}','${leave.end_time || ''}','${cat}','${(leave.reason || '').replace(/'/g,"\\'") }')" class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition shadow-sm" title="Edit"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                   <button onclick="openLeaveDelete('${deleteUrl}')" class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition shadow-sm" title="Delete"><i class="fa-solid fa-trash text-xs"></i></button>`
                 : ``;
 
             return `<tr data-leave-row data-leave-id="${leave.id}" class="hover:bg-slate-50">

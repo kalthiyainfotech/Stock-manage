@@ -7,10 +7,10 @@
 <main class="max-w-7xl mx-auto px-4 py-16 flex flex-col lg:flex-row gap-16">
     <!-- Sidebar -->
     <aside class="lg:w-72 shrink-0">
-        <div class="bg-white rounded-[2.5rem] shadow-xl border border-gray-50 overflow-hidden">
+        <div class="bg-white rounded-none shadow-xl border border-gray-50 overflow-hidden">
             <!-- User Glance -->
             <div class="p-8 text-center bg-gray-50 border-b border-gray-100">
-                <div class="w-24 h-24 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6 text-accent font-serif text-3xl font-bold border-2 border-accent overflow-hidden">
+                <div class="w-24 h-24 rounded-none bg-accent/10 flex items-center justify-center mx-auto mb-6 text-accent font-serif text-3xl font-bold border-2 border-accent overflow-hidden">
                     {% if buyer.profile_image %}
                         <img src="{{ buyer.profile_image.url }}" class="w-full h-full object-cover">
                     {% else %}
@@ -23,11 +23,11 @@
             <!-- Menu -->
             <nav class="p-6">
                 <ul class="space-y-4">
-                    <li><a href="{% url 'by_profile' %}" class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 text-[11px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary transition-all"><i data-lucide="user" class="w-4 h-4"></i> <span>Profile Details</span></a></li>
-                    <li><a href="{% url 'by_history' %}" class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-gray-50 text-[11px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary transition-all"><i data-lucide="package" class="w-4 h-4"></i> <span>Order History</span></a></li>
-                    <li><a href="{% url 'by_wishlist' %}" class="flex items-center space-x-4 p-4 rounded-2xl bg-primary text-white text-[11px] uppercase tracking-widest font-bold"><i data-lucide="heart" class="w-4 h-4"></i> <span>Wishlist</span></a></li>
+                    <li><a href="{% url 'by_profile' %}" class="flex items-center space-x-4 p-4 rounded-none hover:bg-gray-50 text-[11px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary transition-all"><i data-lucide="user" class="w-4 h-4"></i> <span>Profile Details</span></a></li>
+                    <li><a href="{% url 'by_history' %}" class="flex items-center space-x-4 p-4 rounded-none hover:bg-gray-50 text-[11px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary transition-all"><i data-lucide="package" class="w-4 h-4"></i> <span>Order History</span></a></li>
+                    <li><a href="{% url 'by_wishlist' %}" class="flex items-center space-x-4 p-4 rounded-none bg-primary text-white text-[11px] uppercase tracking-widest font-bold"><i data-lucide="heart" class="w-4 h-4"></i> <span>Wishlist</span></a></li>
                     <hr class="border-gray-100 mx-2">
-                    <li><a href="{% url 'by_logout' %}" class="flex items-center space-x-4 p-4 rounded-2xl hover:bg-red-50 text-[11px] uppercase tracking-widest font-bold text-red-400 transition-all"><i data-lucide="log-out" class="w-4 h-4"></i> <span>Logout</span></a></li>
+                    <li><a href="{% url 'by_logout' %}" class="flex items-center space-x-4 p-4 rounded-none hover:bg-red-50 text-[11px] uppercase tracking-widest font-bold text-red-400 transition-all"><i data-lucide="log-out" class="w-4 h-4"></i> <span>Logout</span></a></li>
                 </ul>
             </nav>
         </div>
@@ -39,8 +39,8 @@
         {% if wishlist_items %}
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
             {% for item in wishlist_items %}
-            <div class="group flex flex-col bg-white rounded-2xl lg:rounded-[2rem] overflow-hidden border border-gray-100 hover:shadow-3xl transition-all duration-500 relative">
-                <a href="{% url 'by_wishlist_remove' item.id %}" class="remove-wishlist-btn absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors z-10 bg-white/80 p-2 rounded-full shadow-sm backdrop-blur-md" data-item-id="{{ item.id }}">
+            <div class="group flex flex-col bg-white rounded-none lg:rounded-none overflow-hidden border border-gray-100 hover:shadow-3xl transition-all duration-500 relative">
+                <a href="{% url 'by_wishlist_remove' item.id %}" class="remove-wishlist-btn absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors z-10 bg-white/80 p-2 rounded-none shadow-sm backdrop-blur-md" data-item-id="{{ item.id }}">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </a>
 
@@ -49,7 +49,7 @@
                         <img src="{% if item.variant.image %}{{ item.variant.image.url }}{% elif item.variant.product.image %}{{ item.variant.product.image.url }}{% else %}https://images.unsplash.com/photo-1541108564883-fae1270086bc?auto=format&fit=crop&q=80&w=400{% endif %}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="{{ item.variant.product.name }}">
                     </a>
                     {% if item.variant.stock <= 0 %}
-                    <div class="absolute top-4 left-4 bg-black text-white text-[8px] font-black uppercase px-3 py-1.5 rounded-full shadow-lg">Out of Stock</div>
+                    <div class="absolute top-4 left-4 bg-black text-white text-[8px] font-black uppercase px-3 py-1.5 rounded-none shadow-lg">Out of Stock</div>
                     {% endif %}
                 </div>
 
@@ -68,12 +68,12 @@
                         <form action="{% url 'by_add_to_cart' item.variant.id %}" method="POST" class="inline">
                             {% csrf_token %}
                             <input type="hidden" name="quantity" value="1">
-                            <button type="submit" class="bg-primary text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-accent transition-colors shadow-sm">
+                            <button type="submit" class="bg-primary text-white w-10 h-10 rounded-none flex items-center justify-center hover:bg-accent transition-colors shadow-sm">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                             </button>
                         </form>
                         {% else %}
-                        <button type="button" disabled class="bg-gray-100 text-gray-400 w-10 h-10 rounded-full flex items-center justify-center cursor-not-allowed">
+                        <button type="button" disabled class="bg-gray-100 text-gray-400 w-10 h-10 rounded-none flex items-center justify-center cursor-not-allowed">
                             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -83,13 +83,13 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="py-32 text-center bg-white rounded-[3rem] shadow-sm border border-gray-50">
-            <div class="bg-brandCream w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-8">
+        <div class="py-32 text-center bg-white rounded-none shadow-sm border border-gray-50">
+            <div class="bg-brandCream w-20 h-20 rounded-none flex items-center justify-center mx-auto mb-8">
                 <i data-lucide="heart" class="w-8 h-8 text-accent"></i>
             </div>
             <h2 class="text-3xl font-serif mb-6">Your wishlist is empty</h2>
             <p class="text-gray-500 mb-12 max-w-sm mx-auto">Discover stunning pieces and curate your personal collection of luxury items.</p>
-            <a href="{% url 'by_shop' %}" class="inline-block bg-primary text-white px-12 py-5 rounded-full text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all">Explore Collection</a>
+            <a href="{% url 'by_shop' %}" class="inline-block bg-primary text-white px-12 py-5 rounded-none text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all">Explore Collection</a>
         </div>
         {% endif %}
     </div>

@@ -42,7 +42,7 @@
         }
         ::-webkit-scrollbar-thumb {
             background: #0F182A;
-            border-radius: 10px;
+            border-radius: 0;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #c5a059;
@@ -95,60 +95,61 @@
             <div class="loader"></div>
         </div>
     </div>
-    <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 bg-gradient-to-b from-slate-900 to-slate-800 shadow-xl transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0">
-        <div class="flex h-16 items-center justify-center px-5 border-b border-white/10 relative">
+    <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 bg-[#0f172a] border-r border-white/5 shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0">
+        <div class="flex h-20 items-center justify-between px-6 border-b border-white/5">
             <a href="{% url 'auth_dashboard' %}" class="flex items-center">
-                <h1 class="text-2xl font-bold text-white tracking-wide">Luxe</h1>
+                <h1 class="text-xl font-bold text-white tracking-tight uppercase">Luxe<span class="text-indigo-400">Admin</span></h1>
             </a>
-            <button onclick="toggleSidebar()" class="lg:hidden absolute right-5 text-white/80 hover:text-white">
-                <i class="fas fa-times text-xl"></i>
+            <button onclick="toggleSidebar()" class="lg:hidden text-white/60 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>
 
-        <nav class="mt-5 px-3 space-y-1 overflow-y-auto h-[calc(100vh-8rem)] pb-6">
+        <nav class="mt-6 px-4 space-y-1.5 overflow-y-auto h-[calc(100vh-10rem)] custom-scrollbar">
 
     <a href="{% url 'auth_dashboard' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fas fa-home text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-chart-pie text-[17px]"></i>
         </span>
-        <span class="font-medium">Dashboard</span>
+        <span class="font-medium text-[15px]">Dashboard</span>
     </a>
 
     <a href="{% url 'auth_suppliers' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-truck text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-truck-fast text-[17px]"></i>
         </span>
-        <span class="font-medium">Suppliers</span>
+        <span class="font-medium text-[15px]">Suppliers</span>
     </a>
 
     <div class="flex flex-col">
-        <div class="relative flex items-center justify-between group">
+        <div class="relative flex items-center group">
             <a href="{% url 'auth_workers' %}"
-               class="nav-link flex-1 flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-                <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-                    <i class="fa-solid fa-user-gear text-sm"></i>
+               class="nav-link flex-1 flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+                <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+                    <i class="fa-solid fa-user-shield text-[17px]"></i>
                 </span>
-                <span class="font-medium">Workers</span>
+                <span class="font-medium text-[15px]">Workers</span>
             </a>
-            <button id="workersNavDropdownToggle" class="absolute right-2 flex items-center justify-center h-8 w-8 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition z-10 focus:outline-none">
-                <svg id="workersNavChevronBtn" class="h-4 w-4 transition-transform duration-300 transform" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                </svg>
+            <button id="workersNavDropdownToggle" class="absolute right-2 flex items-center justify-center h-8 w-8 rounded-none text-slate-500 hover:text-white hover:bg-white/10 transition-all z-10 focus:outline-none">
+                <i id="workersNavChevronBtn" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300"></i>
             </button>
         </div>
         
-        <div id="workersNavDropdownMenuNav" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out pl-4 pr-2">
+        <div id="workersNavDropdownMenuNav" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out px-2">
             <div class="overflow-hidden">
-                <div class="flex flex-col gap-1 mt-1 border-l border-white/10 ml-5 pl-4 pb-2">
-                    <a href="{% url 'auth_holiday' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/70 hover:text-white hover:bg-white/10 transition">
+                <div class="flex flex-col gap-1 mt-1 border-l-2 border-slate-800 ml-7 pl-4 pb-2">
+                    <a href="{% url 'auth_holiday' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-none text-sm text-slate-500 hover:text-indigo-400 hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-calendar-day text-[10px]"></i>
                         Holiday
                     </a>
-                    <a href="{% url 'auth_leaves' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/70 hover:text-white hover:bg-white/10 transition">
+                    <a href="{% url 'auth_leaves' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-none text-sm text-slate-500 hover:text-indigo-400 hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-person-walking-arrow-right text-[10px]"></i>
                         Leaves
                     </a>
-                    <a href="{% url 'auth_work_salary' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/70 hover:text-white hover:bg-white/10 transition">
+                    <a href="{% url 'auth_work_salary' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-none text-sm text-slate-500 hover:text-indigo-400 hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-money-check-dollar text-[10px]"></i>
                         Salary
                     </a>
                 </div>
@@ -156,75 +157,97 @@
         </div>
     </div>
 
-    <a href="{% url 'auth_inventory' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-boxes-stacked text-sm"></i>
-        </span>
-        <span class="font-medium">Inventory</span>
-    </a>
+    <div class="flex flex-col">
+        <div class="relative flex items-center group">
+            <a href="{% url 'auth_inventory' %}"
+               class="nav-link flex-1 flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+                <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+                    <i class="fa-solid fa-box-open text-[17px]"></i>
+                </span>
+                <span class="font-medium text-[15px]">Inventory</span>
+            </a>
+            <button id="inventoryNavDropdownToggle" class="absolute right-2 flex items-center justify-center h-8 w-8 rounded-none text-slate-500 hover:text-white hover:bg-white/10 transition-all z-10 focus:outline-none">
+                <i id="inventoryNavChevronBtn" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300"></i>
+            </button>
+        </div>
+        
+        <div id="inventoryNavDropdownMenuNav" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out px-2">
+            <div class="overflow-hidden">
+                <div class="flex flex-col gap-1 mt-1 border-l-2 border-slate-800 ml-7 pl-4 pb-2">
+                    <a href="{% url 'auth_categories' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-none text-sm text-slate-500 hover:text-indigo-400 hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-layer-group text-[10px]"></i>
+                        Category
+                    </a>
+                    <a href="{% url 'auth_subcategories' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-none text-sm text-slate-500 hover:text-indigo-400 hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-tags text-[10px]"></i>
+                        Subcategory
+                    </a>
+                    <a href="{% url 'auth_brands' %}" class="nav-link flex items-center gap-3 px-3 py-2 rounded-none text-sm text-slate-500 hover:text-indigo-400 hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-copyright text-[10px]"></i>
+                        Brand
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <a href="{% url 'auth_buyers' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-users text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-users-viewfinder text-[17px]"></i>
         </span>
-        <span class="font-medium">Buyers</span>
+        <span class="font-medium text-[15px]">Buyers</span>
     </a>
 
     <a href="{% url 'auth_blogs' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-blog text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-newspaper text-[17px]"></i>
         </span>
-        <span class="font-medium">Blogs</span>
+        <span class="font-medium text-[15px]">Blogs</span>
     </a>
 
     <a href="{% url 'auth_order' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-bag-shopping text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-cart-shopping text-[17px]"></i>
         </span>
-        <span class="font-medium">Orders</span>
+        <span class="font-medium text-[15px]">Orders</span>
     </a>
 
     <a href="{% url 'auth_sliders' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-images text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-photo-film text-[17px]"></i>
         </span>
-        <span class="font-medium">Sliders</span>
+        <span class="font-medium text-[15px]">Sliders</span>
     </a>
 
     <a href="{% url 'auth_coupons' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-ticket text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-ticket-simple text-[17px]"></i>
         </span>
-        <span class="font-medium">Coupons</span>
+        <span class="font-medium text-[15px]">Coupons</span>
     </a>
 
     <a href="{% url 'auth_contacts' %}"
-       class="nav-link group flex items-center gap-3 px-4 py-3 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition">
-        <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-white/10 transition">
-            <i class="fa-solid fa-envelope text-sm"></i>
+       class="nav-link group flex items-center gap-3 px-3 py-2.5 rounded-none text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <i class="fa-solid fa-headset text-[17px]"></i>
         </span>
-        <span class="font-medium">Contacts</span>
+        <span class="font-medium text-[15px]">Contacts</span>
     </a>
-
 </nav>
 
 
-        <div class="absolute bottom-5 left-0 right-0 px-3">
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-white/5 bg-[#0f172a]">
             <a href="{% url 'auth_logout' %}"
-               class="group flex items-center justify-between gap-3 px-4 py-3 text-white/80 hover:text-white hover:bg-white/10 rounded-xl w-full transition-colors border border-white/10">
-                <span class="flex items-center gap-3">
-                    <span class="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
-                        <i class="fas fa-right-from-bracket text-sm text-rose-300"></i>
-                    </span>
-                    <span class="font-medium">Logout</span>
+               class="group flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-none transition-all duration-200">
+                <span class="h-10 w-10 rounded-none bg-slate-800/50 flex items-center justify-center group-hover:bg-rose-500/20 transition-all duration-200">
+                    <i class="fa-solid fa-arrow-right-from-bracket text-[17px]"></i>
                 </span>
-                <i class="fa-solid fa-chevron-right text-xs text-white/50 group-hover:text-white/80 transition"></i>
+                <span class="font-medium text-[15px]">Logout System</span>
             </a>
         </div>
     </aside>
@@ -232,51 +255,56 @@
     <div id="overlay" class="fixed inset-0 z-30 bg-black bg-opacity-50 hidden lg:hidden" onclick="toggleSidebar()"></div>
 
     <div class="lg:ml-64">
-        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-gray-200 h-16">
-            <div class="flex items-center justify-between h-full px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center gap-4">
-                    <button onclick="toggleSidebar()" class="lg:hidden text-gray-600 hover:text-gray-900">
-                        <i class="fas fa-bars text-xl"></i>
+        <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-100 h-20">
+            <div class="flex items-center justify-between h-full px-6">
+                <div class="flex items-center gap-6">
+                    <button onclick="toggleSidebar()" class="lg:hidden h-10 w-10 flex items-center justify-center rounded-none bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all">
+                        <i class="fa-solid fa-bars-staggered text-lg"></i>
                     </button>
-                    <div class="flex items-center gap-3">
-                        <span class="hidden sm:inline-flex h-9 w-9 rounded-xl bg-slate-900 text-white items-center justify-center">
-                            <i id="pageIcon" class="fa-solid fa-gauge-high text-sm"></i>
-                        </span>
+                    <div class="flex items-center gap-4">
+                        <div class="hidden sm:flex h-11 w-11 rounded-none bg-indigo-50 text-indigo-600 items-center justify-center border border-indigo-100 shadow-sm shadow-indigo-100/50">
+                            <i id="pageIcon" class="fa-solid fa-gauge-high text-lg"></i>
+                        </div>
                         <div>
-                            <h2 id="pageTitle" class="text-lg sm:text-xl font-semibold text-gray-800 leading-tight">Dashboard</h2>
+                            <h2 id="pageTitle" class="text-xl font-bold text-gray-900 tracking-tight">Dashboard</h2>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 sm:gap-4">
-                    
-
-                    <div class="flex items-center gap-2 sm:gap-3 cursor-pointer group" onclick="toggleProfileModal()">
-                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white font-semibold text-sm sm:text-base shadow overflow-hidden">
-                            {% if admin_profile.profile_image %}
-                                <img src="{{ admin_profile.profile_image.url }}" alt="Admin Avatar" class="w-full h-full object-cover">
-                            {% elif request.user.is_authenticated %}
-                                {% if request.user.first_name or request.user.last_name %}
-                                    {{ request.user.first_name|default:''|slice:":1" }}{{ request.user.last_name|default:''|slice:":1" }}
-                                {% else %}
-                                    {{ request.user.username|slice:":2"|upper }}
-                                {% endif %}
-                            {% else %}
-                                GU
-                            {% endif %}
-                        </div>
-                        <span class="hidden sm:block text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors">
-                            {% if request.user.is_authenticated %}
-                                {% if request.user.get_full_name %}
-                                    {{ request.user.get_full_name }}
-                                {% else %}
-                                    {{ request.user.username }}
-                                {% endif %}
-                            {% else %}
-                                Guest
-                            {% endif %}
-                        </span>
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:flex items-center px-4 py-2 bg-gray-50 rounded-none border border-gray-100 gap-3">
+                        <div class="h-2 w-2 rounded-none bg-emerald-500 animate-pulse"></div>
+                        <span class="text-xs font-semibold text-gray-500">System Online</span>
                     </div>
+
+                    <button onclick="toggleProfileModal()" class="flex items-center gap-3 p-1.5 pr-4 rounded-none border border-transparent hover:border-gray-100 hover:bg-gray-50 transition-all group">
+                        <div class="w-10 h-10 rounded-none bg-gradient-to-tr from-indigo-500 to-purple-500 p-[2px] shadow-lg shadow-indigo-100/50 transition-transform group-hover:scale-105">
+                            <div class="w-full h-full rounded-none bg-white p-[2px]">
+                                {% if admin_profile.profile_image %}
+                                    <img src="{{ admin_profile.profile_image.url }}" alt="Admin Avatar" class="w-full h-full object-cover rounded-none">
+                                {% else %}
+                                    <div class="w-full h-full rounded-none bg-gray-100 flex items-center justify-center text-indigo-600 font-bold text-sm">
+                                        {% if request.user.is_authenticated %}
+                                            {{ request.user.username|slice:":2"|upper }}
+                                        {% else %}
+                                            GU
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="hidden sm:block text-left">
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">Administrator</p>
+                            <p class="text-sm font-bold text-gray-800 group-hover:text-indigo-600 transition-colors">
+                                {% if request.user.is_authenticated %}
+                                    {{ request.user.username }}
+                                {% else %}
+                                    Guest User
+                                {% endif %}
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 group-hover:text-indigo-600 transition-colors ml-1"></i>
+                    </button>
                 </div>
             </div>
         </header>
@@ -285,7 +313,7 @@
          <div id="profileModal" class="fixed inset-0 z-[100] overflow-y-auto hidden">
             <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="toggleProfileModal()"></div>
             <div class="flex min-h-full items-center justify-center p-4 sm:p-0">
-                <div class="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl transition-all transform animate-modal-enter">
+                <div class="relative w-full max-w-lg overflow-hidden rounded-none bg-white shadow-2xl transition-all transform animate-modal-enter">
                     <!-- Header -->
                     <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-6 sm:p-8">
                         <div class="flex items-center justify-between">
@@ -305,7 +333,7 @@
                         <!-- Avatar Section -->
                         <div class="flex flex-col items-center sm:flex-row sm:items-start gap-6 pb-6 border-b border-gray-100">
                             <div class="relative group">
-                                <div class="h-24 w-24 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden">
+                                <div class="h-24 w-24 rounded-none bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden">
                                     {% if admin_profile.profile_image %}
                                         <img id="avatarPreview" src="{{ admin_profile.profile_image.url }}" class="w-full h-full object-cover">
                                     {% else %}
@@ -316,7 +344,7 @@
                                         <img id="avatarPreview" src="" class="hidden w-full h-full object-cover">
                                     {% endif %}
                                 </div>
-                                <label for="profile_image" class="absolute -bottom-2 -right-2 h-8 w-8 bg-blue-600 text-white rounded-lg flex items-center justify-center shadow-lg cursor-pointer hover:bg-blue-700 transition-colors">
+                                <label for="profile_image" class="absolute -bottom-2 -right-2 h-8 w-8 bg-blue-600 text-white rounded-none flex items-center justify-center shadow-lg cursor-pointer hover:bg-blue-700 transition-colors">
                                     <i class="fa-solid fa-plus text-xs"></i>
                                     <input type="file" id="profile_image" name="profile_image" class="hidden" accept="image/*" onchange="previewAvatar(this)">
                                 </label>
@@ -332,32 +360,32 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="space-y-1.5">
                                 <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">First Name</label>
-                                <input type="text" name="first_name" value="{{ request.user.first_name }}" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="First Name">
+                                <input type="text" name="first_name" value="{{ request.user.first_name }}" class="w-full px-4 py-3 rounded-none bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="First Name">
                             </div>
                             <div class="space-y-1.5">
                                 <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Last Name</label>
-                                <input type="text" name="last_name" value="{{ request.user.last_name }}" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="Last Name">
+                                <input type="text" name="last_name" value="{{ request.user.last_name }}" class="w-full px-4 py-3 rounded-none bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="Last Name">
                             </div>
                             <div class="space-y-1.5 sm:col-span-2">
                                 <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Email Address</label>
-                                <input type="email" name="email" value="{{ request.user.email }}" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="admin@example.com">
+                                <input type="email" name="email" value="{{ request.user.email }}" class="w-full px-4 py-3 rounded-none bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="admin@example.com">
                             </div>
                             <div class="space-y-1.5 sm:col-span-2">
                                 <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Phone Number</label>
-                                <input type="text" name="phone" value="{{ admin_profile.phone }}" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="+1 (555) 000-0000">
+                                <input type="text" name="phone" value="{{ admin_profile.phone }}" class="w-full px-4 py-3 rounded-none bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm" placeholder="+1 (555) 000-0000">
                             </div>
                             <div class="space-y-1.5 sm:col-span-2">
                                 <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Office Address</label>
-                                <textarea name="address" rows="2" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm resize-none" placeholder="Location details...">{{ admin_profile.address }}</textarea>
+                                <textarea name="address" rows="2" class="w-full px-4 py-3 rounded-none bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none text-sm resize-none" placeholder="Location details...">{{ admin_profile.address }}</textarea>
                             </div>
                         </div>
 
                         <!-- Footer -->
                         <div class="pt-4 flex gap-3">
-                            <button type="button" onclick="toggleProfileModal()" class="flex-1 px-6 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors">
+                            <button type="button" onclick="toggleProfileModal()" class="flex-1 px-6 py-3 rounded-none border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors">
                                 Cancel
                             </button>
-                            <button type="submit" class="flex-2 px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/30 transition-all active:scale-95">
+                            <button type="submit" class="flex-2 px-8 py-3 rounded-none bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/30 transition-all active:scale-95">
                                 Save Changes
                             </button>
                         </div>
@@ -379,9 +407,9 @@
             const toast = document.createElement('div');
             const bgClass = type === 'success' ? 'bg-emerald-500' : type === 'error' ? 'bg-rose-500' : 'bg-slate-800';
             
-            toast.className = `${bgClass} text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4 animate-fade-in transition-all duration-500 transform translate-y-0 opacity-100`;
+            toast.className = `${bgClass} text-white px-6 py-4 rounded-none shadow-2xl flex items-center gap-4 animate-fade-in transition-all duration-500 transform translate-y-0 opacity-100`;
             toast.innerHTML = `
-                <div class="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                <div class="h-10 w-10 rounded-none bg-white/20 flex items-center justify-center shrink-0">
                     <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-bell'} text-lg"></i>
                 </div>
                 <div>
@@ -475,8 +503,13 @@
             links.forEach((a) => {
                 const href = (a.getAttribute('href') || '').replace(/\/+$/, '');
                 if (href && (path === href || path.startsWith(href + '/'))) {
-                    a.classList.add('bg-white/15', 'text-white');
-                    a.classList.remove('text-white/90');
+                    a.classList.add('bg-indigo-500/10', 'text-indigo-400', 'border-r-4', 'border-indigo-500');
+                    a.classList.remove('text-slate-400');
+                    const iconContainer = a.querySelector('span');
+                    if(iconContainer) {
+                        iconContainer.classList.remove('bg-slate-800/50');
+                        iconContainer.classList.add('bg-indigo-500', 'text-white', 'shadow-lg', 'shadow-indigo-500/20');
+                    }
                     activeText = a.innerText.trim();
                 }
             });
@@ -497,38 +530,66 @@
                 }
             }
 
-            const toggle = document.getElementById('workersNavDropdownToggle');
-            const menuNav = document.getElementById('workersNavDropdownMenuNav');
-            const chevronBtn = document.getElementById('workersNavChevronBtn');
-            
+            // Workers Dropdown
+            const workersToggle = document.getElementById('workersNavDropdownToggle');
+            const workersMenu = document.getElementById('workersNavDropdownMenuNav');
+            const workersChevron = document.getElementById('workersNavChevronBtn');
+
             // Auto open menu if child is active
             if (activeText && ['Holiday', 'Leaves', 'Salary'].includes(activeText)) {
-                if (menuNav) {
-                    menuNav.classList.remove('grid-rows-[0fr]');
-                    menuNav.classList.add('grid-rows-[1fr]');
+                if (workersMenu) {
+                    workersMenu.classList.replace('grid-rows-[0fr]', 'grid-rows-[1fr]');
                 }
-                if (chevronBtn) chevronBtn.classList.add('rotate-180');
+                if (workersChevron) workersChevron.classList.add('rotate-180');
             }
 
-            if (toggle && menuNav) {
-                toggle.addEventListener('click', (e) => {
+            if (workersToggle && workersMenu && workersChevron) {
+                workersToggle.addEventListener('click', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    const isOpen = menuNav.classList.contains('grid-rows-[1fr]');
+                    const isOpen = workersMenu.classList.contains('grid-rows-[1fr]');
+                    if (isOpen) {
+                        workersMenu.classList.replace('grid-rows-[1fr]', 'grid-rows-[0fr]');
+                        workersChevron.classList.remove('rotate-180');
+                    } else {
+                        workersMenu.classList.replace('grid-rows-[0fr]', 'grid-rows-[1fr]');
+                        workersChevron.classList.add('rotate-180');
+                    }
+                });
+            }
+
+            // Inventory Dropdown
+            const inventoryToggle = document.getElementById('inventoryNavDropdownToggle');
+            const inventoryMenu = document.getElementById('inventoryNavDropdownMenuNav');
+            const inventoryChevron = document.getElementById('inventoryNavChevronBtn');
+
+            // Auto open menu if child is active
+            if (activeText && ['Category', 'Subcategory', 'Brand'].includes(activeText)) {
+                if (inventoryMenu) {
+                    inventoryMenu.classList.replace('grid-rows-[0fr]', 'grid-rows-[1fr]');
+                }
+                if (inventoryChevron) inventoryChevron.classList.add('rotate-180');
+            }
+
+            if (inventoryToggle && inventoryMenu && inventoryChevron) {
+                inventoryToggle.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const isOpen = inventoryMenu.classList.contains('grid-rows-[1fr]');
                     
                     if (isOpen) {
-                        menuNav.classList.remove('grid-rows-[1fr]');
-                        menuNav.classList.add('grid-rows-[0fr]');
-                        if (chevronBtn) chevronBtn.classList.remove('rotate-180');
+                        inventoryMenu.classList.replace('grid-rows-[1fr]', 'grid-rows-[0fr]');
+                        inventoryChevron.classList.remove('rotate-180');
                     } else {
-                        menuNav.classList.remove('grid-rows-[0fr]');
-                        menuNav.classList.add('grid-rows-[1fr]');
-                        if (chevronBtn) chevronBtn.classList.add('rotate-180');
+                        inventoryMenu.classList.replace('grid-rows-[0fr]', 'grid-rows-[1fr]');
+                        inventoryChevron.classList.add('rotate-180');
                     }
                 });
             }
         })();
     </script>
+
+    {% block js %}{% endblock %}
 </body>
 </html> 
 {% comment %} venv\Scripts\activate

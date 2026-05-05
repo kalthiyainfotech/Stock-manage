@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block admin_dash %}
+
+<main class="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
+
+    <!-- Header Section -->
+    <div class="flex justify-end mb-8">
+        <button id="openCategoryModal"
+            class="group relative inline-flex items-center justify-center gap-3 rounded-none bg-slate-900
+                   px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-400/30
+                   hover:bg-slate-800 hover:shadow-xl hover:-translate-y-0.5
+                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
+                   transition-all duration-300">
+            <span class="absolute inset-0 rounded-none bg-gradient-to-r from-indigo-500/20 to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-none bg-white/20 text-xs shadow-inner backdrop-blur-sm transition-transform group-hover:rotate-90">
+                <i class="fa-solid fa-plus"></i>
+            </span>
+            <span class="relative z-10 tracking-wide">Add Category</span>
+        </button>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="categoryModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm px-3 sm:px-6 transition-all">
+        <div class="relative w-full max-w-lg rounded-none bg-white shadow-2xl shadow-slate-900/40 transform transition-all animate-modal-enter">
+            <!-- Header -->
+            <div class="relative bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 py-5 sm:px-8 sm:py-6 rounded-t-[2rem]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="modalTitle" class="text-xl font-bold text-white tracking-tight">Add Category</h2>
+                        <p class="mt-1 text-xs text-indigo-200/80 font-medium">Define a new inventory category</p>
+                    </div>
+                    <button id="closeCategoryModal" class="h-9 w-9 flex items-center justify-center rounded-none bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition backdrop-blur-md">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <div class="p-6 sm:p-8">
+                <form id="categoryForm" method="POST" action="{% url 'add_category' %}" class="space-y-6">
+                    {% csrf_token %}
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Category Name</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-tag text-xs"></i>
+                            </span>
+                            <input type="text" name="name" id="categoryName" required
+                                placeholder="e.g. Electronics"
+                                class="w-full rounded-none border border-slate-200 bg-slate-50/50 pl-9 pr-3 py-2.5 text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Status</label>
+                        <div class="flex items-center gap-4">
+                            <label class="relative flex items-center cursor-pointer">
+                                <input type="radio" name="status" value="Active" checked class="sr-only peer">
+                                <div class="px-4 py-2 rounded-none border border-slate-200 text-sm font-medium text-slate-600 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 transition-all">
+                                    Active
+                                </div>
+                            </label>
+                            <label class="relative flex items-center cursor-pointer">
+                                <input type="radio" name="status" value="Inactive" class="sr-only peer">
+                                <div class="px-4 py-2 rounded-none border border-slate-200 text-sm font-medium text-slate-600 peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:text-rose-700 transition-all">
+                                    Inactive
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                        <button type="button" id="cancelCategoryModal" class="px-6 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition">Cancel</button>
+                        <button type="submit" class="px-8 py-2.5 rounded-none bg-slate-900 text-white text-sm font-bold shadow-lg hover:-translate-y-0.5 transition-all">
+                            Save Category
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <section class="rounded-none border-0 ring-1 ring-slate-100 bg-white/90 backdrop-blur-md shadow-2xl shadow-indigo-100/40 relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-1 bg-[#192335]"></div>
+        
+        <div class="p-6">
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm text-slate-700">
+                    <thead class="bg-slate-50/80 text-xs uppercase tracking-[0.15em] font-extrabold text-slate-500 border-b border-slate-100">
+                        <tr>
+                            <th class="px-4 py-3 font-medium text-center w-20">ID</th>
+                            <th class="px-4 py-3 font-medium">Category Name</th>
+                            <th class="px-4 py-3 font-medium text-center">Status</th>
+                            <th class="px-4 py-3 font-medium text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                        {% for category in categories %}
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="px-4 py-4 text-center font-medium text-slate-500">#{{ category.id }}</td>
+                            <td class="px-4 py-4 font-semibold text-slate-900">{{ category.name }}</td>
+                            <td class="px-4 py-4 text-center">
+                                <span class="inline-flex items-center gap-1.5 rounded-none px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider
+                                    {% if category.status %}
+                                        bg-emerald-50 text-emerald-600 border border-emerald-100/50
+                                    {% else %}
+                                        bg-rose-50 text-rose-600 border border-rose-100/50
+                                    {% endif %}">
+                                    <span class="h-1.5 w-1.5 rounded-none {% if category.status %} bg-emerald-500 {% else %} bg-rose-500 {% endif %}"></span>
+                                    {% if category.status %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <div class="inline-flex items-center justify-center gap-2">
+                                    <button onclick="openEditCategoryModal('{{ category.id }}', '{{ category.name|escapejs }}', '{{ category.status }}')"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 hover:border-sky-300 transition"
+                                        title="Edit">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
+                                    </button>
+                                    <button onclick="openDeleteModal('{% url 'delete_category' category.id %}')"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition"
+                                        title="Delete">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 z-[60] hidden bg-black/50 backdrop-blur-sm items-center justify-center">
+    <div class="bg-white rounded-none shadow-xl p-6 max-w-sm w-full mx-4">
+        <div class="h-14 w-14 rounded-none bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
+            <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800 text-center mb-2">Are you sure?</h2>
+        <p class="text-sm text-slate-500 text-center mb-6">This action will permanently delete this category. This cannot be undone.</p>
+        <div class="flex gap-3">
+            <button onclick="closeDeleteModal()" class="flex-1 px-4 py-2 text-sm font-semibold bg-slate-100 text-slate-700 rounded-none hover:bg-slate-200 transition">Cancel</button>
+            <a id="confirmDeleteBtn" href="#" class="flex-1 px-4 py-2 text-sm font-semibold bg-rose-600 text-white rounded-none hover:bg-rose-700 transition text-center">Delete</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const categoryModal = document.getElementById('categoryModal');
+    const categoryForm = document.getElementById('categoryForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const categoryName = document.getElementById('categoryName');
+
+    document.getElementById('openCategoryModal').onclick = () => {
+        modalTitle.innerText = 'Add Category';
+        categoryForm.action = "{% url 'add_category' %}";
+        categoryName.value = '';
+        document.querySelector('input[value="Active"]').checked = true;
+        categoryModal.classList.remove('hidden');
+        categoryModal.classList.add('flex');
+    };
+
+    function openEditCategoryModal(id, name, status) {
+        modalTitle.innerText = 'Edit Category';
+        categoryForm.action = `/admin_panel/category/edit/${id}/`;
+        categoryName.value = name;
+        if (status === 'True') {
+            document.querySelector('input[value="Active"]').checked = true;
+        } else {
+            document.querySelector('input[value="Inactive"]').checked = true;
+        }
+        categoryModal.classList.remove('hidden');
+        categoryModal.classList.add('flex');
+    }
+
+    document.getElementById('closeCategoryModal').onclick = 
+    document.getElementById('cancelCategoryModal').onclick = () => {
+        categoryModal.classList.add('hidden');
+    };
+
+    function openDeleteModal(url) {
+        document.getElementById('confirmDeleteBtn').href = url;
+        document.getElementById('deleteModal').classList.remove('hidden');
+        document.getElementById('deleteModal').classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+    }
+</script>
+
+{% endblock %}

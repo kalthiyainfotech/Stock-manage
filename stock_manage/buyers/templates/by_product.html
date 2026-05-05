@@ -41,21 +41,21 @@
             </div>
             
             <!-- Main Display -->
-            <div class="main-display-container w-full md:flex-grow relative bg-gray-50 rounded-2xl md:rounded-3xl overflow-hidden shadow-sm border border-gray-100 group">
+            <div class="main-display-container w-full md:flex-grow relative bg-gray-50 rounded-none md:rounded-none overflow-hidden shadow-sm border border-gray-100 group">
                 <div class="w-full h-full flex items-center justify-center p-4 lg:p-8">
                     <img id="main-product-image" src="{{ initial_main_image_url }}" class="max-w-full max-h-full object-contain transition-all duration-500 transform scale-100 group-hover:scale-105" alt="{{ product.name }}">
                 </div>
                 
                 <!-- Navigation Arrows -->
-                <button type="button" onclick="navigateImage(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 p-3 rounded-full shadow-lg hover:bg-white transition-all opacity-0 group-hover:opacity-100 z-10">
+                <button type="button" onclick="navigateImage(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 p-3 rounded-none shadow-lg hover:bg-white transition-all opacity-0 group-hover:opacity-100 z-10">
                     <i data-lucide="chevron-left" class="w-5 h-5 text-primary"></i>
                 </button>
-                <button type="button" onclick="navigateImage(1)" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 p-3 rounded-full shadow-lg hover:bg-white transition-all opacity-0 group-hover:opacity-100 z-10">
+                <button type="button" onclick="navigateImage(1)" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 p-3 rounded-none shadow-lg hover:bg-white transition-all opacity-0 group-hover:opacity-100 z-10">
                     <i data-lucide="chevron-right" class="w-5 h-5 text-primary"></i>
                 </button>
                 
                 <!-- Image Counter -->
-                <div class="absolute bottom-4 right-4 md:bottom-6 md:right-8 bg-black/50 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase">
+                <div class="absolute bottom-4 right-4 md:bottom-6 md:right-8 bg-black/50 backdrop-blur-md text-white px-4 py-1.5 rounded-none text-[10px] font-bold tracking-widest uppercase">
                     <span id="img-current">1</span> / <span id="img-total">1</span>
                 </div>
             </div>
@@ -97,7 +97,7 @@
                         </span>
                         <div class="flex space-x-3">
                             {% for c in colors %}
-                            <button type="button" onclick="selectColor({{ c.id }}, '{{ c.name }}')" data-color-id="{{ c.id }}" class="color-btn w-10 h-10 rounded-full border-2 {% if c.id == variant.color.id %}border-accent{% else %}border-transparent{% endif %} ring-offset-2 hover:ring-1 hover:ring-accent transition-all" style="background-color: {{ c.name|lower }};"></button>
+                            <button type="button" onclick="selectColor({{ c.id }}, '{{ c.name }}')" data-color-id="{{ c.id }}" class="color-btn w-10 h-10 rounded-none border-2 {% if c.id == variant.color.id %}border-accent{% else %}border-transparent{% endif %} ring-offset-2 hover:ring-1 hover:ring-accent transition-all" style="background-color: {{ c.name|lower }};"></button>
                             {% endfor %}
                         </div>
                     </div>
@@ -112,7 +112,7 @@
                         </div>
                         <div class="grid grid-cols-4 gap-3">
                             {% for s in sizes %}
-                            <button type="button" onclick="selectSize({{ s.id }})" data-size-id="{{ s.id }}" class="size-btn border py-3 text-[10px] font-bold rounded-lg transition-all {% if s.id == variant.size.id %}border-primary bg-primary text-white{% else %}border-gray-200 hover:border-primary{% endif %}">{{ s.name }}</button>
+                            <button type="button" onclick="selectSize({{ s.id }})" data-size-id="{{ s.id }}" class="size-btn border py-3 text-[10px] font-bold rounded-none transition-all {% if s.id == variant.size.id %}border-primary bg-primary text-white{% else %}border-gray-200 hover:border-primary{% endif %}">{{ s.name }}</button>
                             {% endfor %}
                         </div>
                     </div>
@@ -120,15 +120,15 @@
 
                     <!-- Add to Cart Area -->
                     <div class="flex flex-wrap md:flex-nowrap gap-3 md:gap-4 pt-6 mt-6 border-t border-gray-100">
-                        <div class="flex items-center justify-between border border-gray-200 rounded-xl px-4 py-4 qty-selector w-[calc(50%-0.375rem)] md:w-auto order-1">
+                        <div class="flex items-center justify-between border border-gray-200 rounded-none px-4 py-4 qty-selector w-[calc(50%-0.375rem)] md:w-auto order-1">
                             <button type="button" class="p-1 minus" onclick="updateQty(-1)"><i data-lucide="minus" class="w-4 h-4"></i></button>
                             <input type="number" name="quantity" id="quantity-input" value="1" min="1" max="{{ variant.stock }}" class="w-full md:w-12 text-center text-sm font-bold bg-transparent outline-none appearance-none">
                             <button type="button" class="p-1 plus" onclick="updateQty(1)"><i data-lucide="plus" class="w-4 h-4"></i></button>
                         </div>
-                        <button type="button" onclick="toggleWishlist({{ variant.id }}, this)" class="p-4 border border-gray-200 rounded-xl hover:bg-red-50 hover:text-red-500 transition-colors flex items-center justify-center w-[calc(50%-0.375rem)] md:w-16 flex-shrink-0 order-2 md:order-3">
+                        <button type="button" onclick="toggleWishlist({{ variant.id }}, this)" class="p-4 border border-gray-200 rounded-none hover:bg-red-50 hover:text-red-500 transition-colors flex items-center justify-center w-[calc(50%-0.375rem)] md:w-16 flex-shrink-0 order-2 md:order-3">
                             <i data-lucide="heart" class="w-5 h-5"></i>
                         </button>
-                        <button type="submit" class="w-full md:flex-grow bg-primary text-white py-4 px-10 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all flex items-center justify-center space-x-3 order-3 md:order-2" id="add-btn">
+                        <button type="submit" class="w-full md:flex-grow bg-primary text-white py-4 px-10 rounded-none text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all flex items-center justify-center space-x-3 order-3 md:order-2" id="add-btn">
                             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                             <span>Add To Bag</span>
                         </button>
@@ -155,7 +155,7 @@
         
         <!-- Post Review Form (Conditionally Rendered) -->
         {% if can_review %}
-        <div class="bg-gray-50 p-8 md:p-10 rounded-[2rem] shadow-sm border border-gray-100 mb-16">
+        <div class="bg-gray-50 p-8 md:p-10 rounded-none shadow-sm border border-gray-100 mb-16">
             <h4 class="text-xl font-serif mb-2">Write a Review</h4>
             <p class="text-xs text-gray-500 mb-8 font-medium">As a verified purchaser, your feedback helps others immensely.</p>
             <form action="{% url 'add_review' variant.id %}" method="POST" class="space-y-6">
@@ -173,25 +173,25 @@
                 </div>
                 <div>
                     <label class="block text-[10px] uppercase tracking-widest font-bold mb-3">Your Experience</label>
-                    <textarea name="comment" rows="4" required placeholder="Tell us about the quality, fit, and feel..." class="w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-accent rounded-xl py-4 px-6 text-sm outline-none transition-all resize-none shadow-sm"></textarea>
+                    <textarea name="comment" rows="4" required placeholder="Tell us about the quality, fit, and feel..." class="w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-accent rounded-none py-4 px-6 text-sm outline-none transition-all resize-none shadow-sm"></textarea>
                 </div>
-                <button type="submit" class="bg-primary text-white px-8 py-3 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all shadow-md">Submit Review</button>
+                <button type="submit" class="bg-primary text-white px-8 py-3 rounded-none text-[10px] uppercase tracking-widest font-bold hover:bg-accent transition-all shadow-md">Submit Review</button>
             </form>
         </div>
         {% elif request.session.buyer_id == None %}
-        <div class="bg-gray-50/50 p-6 rounded-2xl border border-gray-100 mb-16 text-center">
+        <div class="bg-gray-50/50 p-6 rounded-none border border-gray-100 mb-16 text-center">
             <p class="text-xs text-gray-500 font-medium mb-3">Please log in to share your experience.</p>
-            <a href="{% url 'by_login' %}" class="inline-block border border-primary text-primary px-6 py-2 rounded-lg text-[10px] uppercase tracking-widest font-bold hover:bg-primary hover:text-white transition-all">Sign In</a>
+            <a href="{% url 'by_login' %}" class="inline-block border border-primary text-primary px-6 py-2 rounded-none text-[10px] uppercase tracking-widest font-bold hover:bg-primary hover:text-white transition-all">Sign In</a>
         </div>
         {% endif %}
 
         <!-- Reviews List -->
         <div class="space-y-8">
             {% for review in reviews %}
-            <div class="flex flex-col sm:flex-row gap-6 p-6 sm:p-8 bg-white border border-gray-50 shadow-sm rounded-3xl">
+            <div class="flex flex-col sm:flex-row gap-6 p-6 sm:p-8 bg-white border border-gray-50 shadow-sm rounded-none">
                 <!-- Avatar -->
                 <div class="flex-shrink-0">
-                    <div class="w-12 h-12 rounded-full overflow-hidden bg-accent/10 flex items-center justify-center border border-accent/20">
+                    <div class="w-12 h-12 rounded-none overflow-hidden bg-accent/10 flex items-center justify-center border border-accent/20">
                         {% if review.buyer.profile_image %}
                             <img src="{{ review.buyer.profile_image.url }}" class="w-full h-full object-cover">
                         {% else %}
@@ -222,7 +222,7 @@
                 </div>
             </div>
             {% empty %}
-            <div class="text-center py-12 px-4 bg-gray-50 rounded-[2rem]">
+            <div class="text-center py-12 px-4 bg-gray-50 rounded-none">
                 <i data-lucide="message-square" class="w-10 h-10 text-gray-300 mx-auto mb-4"></i>
                 <h5 class="font-serif text-xl mb-2 text-gray-500">No Reviews Yet</h5>
                 <p class="text-xs text-gray-400">Be the first to organically review this curation upon delivery.</p>
@@ -237,8 +237,8 @@
         <h3 class="text-2xl lg:text-3xl font-serif text-center mb-10 lg:mb-16 italic">Related products</h3>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
             {% for rv in related_products %}
-            <div class="group luxury-card transition-all duration-300 rounded-2xl overflow-hidden p-2">
-                <div class="relative aspect-[3/4] overflow-hidden rounded-xl bg-gray-50 mb-4">
+            <div class="group luxury-card transition-all duration-300 rounded-none overflow-hidden p-2">
+                <div class="relative aspect-[3/4] overflow-hidden rounded-none bg-gray-50 mb-4">
                     <a href="{% url 'by_product' product_slug=rv.product.slug variant_uid=rv.uid %}">
                         <img src="{{ rv.calculated_image_url|default:'https://images.unsplash.com/photo-1541108564883-fae1270086bc?auto=format&fit=crop&q=80&w=400' }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                     </a>
@@ -321,7 +321,7 @@
         
         currentColorImages.forEach((url, idx) => {
             const thumb = document.createElement('div');
-            thumb.className = `thumbnail-item w-16 md:w-full aspect-square flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border-2 snap-center transition-all ${idx === 0 ? 'active border-accent' : 'border-transparent opacity-50 hover:opacity-100'}`;
+            thumb.className = `thumbnail-item w-16 md:w-full aspect-square flex-shrink-0 cursor-pointer rounded-none overflow-hidden border-2 snap-center transition-all ${idx === 0 ? 'active border-accent' : 'border-transparent opacity-50 hover:opacity-100'}`;
             thumb.onclick = () => setImage(idx);
             thumb.innerHTML = `<img src="${url}" class="w-full h-full object-cover">`;
             thumbContainer.appendChild(thumb);

@@ -21,7 +21,7 @@
     </section>
 
     <!-- Content Section -->
-    <article class="max-w-4xl mx-auto px-4 py-24 -mt-32 relative z-10 bg-white rounded-[4rem] shadow-3xl">
+    <article class="max-w-4xl mx-auto px-4 py-24 -mt-32 relative z-10 bg-white rounded-none shadow-3xl">
         <div class="p-8 md:p-20">
             <!-- Article Body -->
             <div class="prose prose-lg max-w-none text-gray-600 font-light leading-relaxed italic border-l-4 border-accent pl-12 mb-20 text-xl">
@@ -34,7 +34,7 @@
 
             <!-- Author Footer -->
             <div class="mt-32 pt-20 border-t border-gray-100 flex flex-col items-center">
-                <div class="w-20 h-20 bg-brandCream rounded-full flex items-center justify-center mb-6 shadow-sm">
+                <div class="w-20 h-20 bg-brandCream rounded-none flex items-center justify-center mb-6 shadow-sm">
                     <i data-lucide="user" class="w-8 h-8 text-accent"></i>
                 </div>
                 <span class="text-[10px] uppercase tracking-[0.6em] text-gray-400 font-black mb-2">Written By</span>
@@ -53,7 +53,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
             {% for b in other_blogs %}
             <a href="{% url 'by_blog_detail' b.id %}" class="group" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
-                <div class="relative aspect-[16/9] rounded-[3rem] overflow-hidden mb-8 shadow-xl">
+                <div class="relative aspect-[16/9] rounded-none overflow-hidden mb-8 shadow-xl">
                     <img src="{{ b.image.url }}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
                     <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 </div>
@@ -65,7 +65,7 @@
         </div>
 
         <div class="text-center mt-20">
-            <a href="{% url 'by_blog' %}" class="bg-primary text-white px-12 py-5 rounded-full text-[10px] uppercase tracking-widest font-black hover:bg-accent transition-all shadow-xl">Back to Journal</a>
+            <a href="{% url 'by_blog' %}" class="bg-primary text-white px-12 py-5 rounded-none text-[10px] uppercase tracking-widest font-black hover:bg-accent transition-all shadow-xl">Back to Journal</a>
         </div>
     </section>
 </main>

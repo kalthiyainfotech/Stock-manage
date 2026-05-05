@@ -15,21 +15,18 @@
                     id="contactSearch"
                     type="text"
                     placeholder="Search by name, email, or message…"
-                    class="w-full sm:w-72 rounded-xl border-0 bg-slate-50 px-9 py-2.5 text-sm
+                    class="w-full sm:w-72 rounded-none border-0 bg-slate-50 px-9 py-2.5 text-sm
                            text-slate-700 placeholder:text-slate-400 ring-1 ring-inset ring-slate-200
                            focus:bg-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-all duration-200">
             </label>
         </div>
     </div>
 
-    <section class="rounded-2xl border-0 ring-1 ring-slate-100 bg-white/90 backdrop-blur-md shadow-2xl shadow-indigo-100/40 relative overflow-hidden">
+    <section class="rounded-none border-0 ring-1 ring-slate-100 bg-white/90 backdrop-blur-md shadow-2xl shadow-indigo-100/40 relative overflow-hidden">
         <div class="absolute inset-x-0 top-0 h-1 bg-[#192335]"></div>
 
         <div class="flex flex-col gap-3 px-4 pt-4 pb-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="space-y-0.5">
-                <p class="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
-                    Overview
-                </p>
                 <p class="text-sm text-slate-500">
                     Showing
                     <span class="font-semibold text-slate-900">
@@ -63,7 +60,7 @@
                         </td>
                         <td class="px-5 py-4 align-middle text-sm font-bold text-slate-900">
                             <div class="flex items-center gap-3">
-                                <div class="h-8 w-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-xs ring-1 ring-indigo-100 uppercase">
+                                <div class="h-8 w-8 rounded-none bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-xs ring-1 ring-indigo-100 uppercase">
                                     {{ contact.first_name|make_list|first }}{{ contact.last_name|make_list|first }}
                                 </div>
                                 {{ contact.first_name }} {{ contact.last_name }}
@@ -82,15 +79,15 @@
                             <div class="inline-flex items-center justify-center gap-2">
                                 <button
                                     onclick="openContactView('{{ contact.first_name|escapejs }} {{ contact.last_name|escapejs }}', '{{ contact.email|escapejs }}', '{{ contact.message|escapejs|linebreaksbr }}', '{{ contact.created_at|date:'Y-m-d H:i' }}')"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition"
                                     title="View Message">
-                                    <i class="fa-solid fa-eye text-xs"></i>
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                     <span class="sr-only">View</span>
                                 </button>
                                 <a href="{% url 'delete_contact' contact.id %}"
-                                   class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition hover:scale-105 active:scale-95"
+                                   class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition"
                                    title="Delete">
-                                    <i class="fa-solid fa-trash text-xs"></i>
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                                     <span class="sr-only">Delete</span>
                                 </a>
                             </div>
@@ -112,19 +109,19 @@
 </main>
 
 <div id="contactViewModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm items-center justify-center px-3 sm:px-6 transition-all duration-300">
-    <div class="relative w-full max-w-xl rounded-[2rem] bg-white shadow-2xl shadow-slate-900/40 overflow-hidden transform transition-all animate-modal-enter">
+    <div class="relative w-full max-w-xl rounded-none bg-white shadow-2xl shadow-slate-900/40 overflow-hidden transform transition-all animate-modal-enter">
             
         <!-- Banner Header -->
         <div class="relative h-24 bg-[#161F32] overflow-hidden">
-            <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=&quot;40&quot; height=&quot;40&quot; viewBox=&quot;0 0 40 40&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cg fill=&quot;%23ffffff&quot; fill-opacity=&quot;0.4&quot; fill-rule=&quot;evenodd&quot;%3E%3Cpath d=&quot;M0 40L40 0H20L0 20M40 40V20L20 40&quot;/%3E%3C/g%3E%3C/svg%3E');"></div>
+
             <button onclick="closeContactView()"
-                class="absolute top-4 right-4 z-10 h-8 w-8 rounded-full bg-black/20 text-white hover:bg-black/40 flex items-center justify-center backdrop-blur-md transition-all">
+                class="absolute top-4 right-4 z-10 h-8 w-8 rounded-none bg-black/20 text-white hover:bg-black/40 flex items-center justify-center backdrop-blur-md transition-all">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
 
         <div class="px-6 pb-8 -mt-8 relative z-10 custom-scrollbar max-h-[85vh] overflow-y-auto">
-            <div class="h-16 w-16 mb-4 rounded-xl shadow-lg border-4 border-white bg-indigo-50 flex items-center justify-center flex-shrink-0">
+            <div class="h-16 w-16 mb-4 rounded-none shadow-lg border-4 border-white bg-indigo-50 flex items-center justify-center flex-shrink-0">
                 <i class="fa-regular fa-envelope-open text-2xl text-indigo-500"></i>
             </div>
             
@@ -140,17 +137,17 @@
             </div>
             
             <div class="mt-2 space-y-4">
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between gap-3 group">
+                <div class="bg-slate-50 p-4 rounded-none border border-slate-100 flex items-center justify-between gap-3 group">
                     <div class="flex flex-col">
                         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Reply To Email</p>
                         <a id="cvEmail" href="#" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800"></a>
                     </div>
-                    <div class="h-10 w-10 rounded-full bg-white flex items-center justify-center shadow-sm text-slate-400 group-hover:text-indigo-500 transition-colors">
+                    <div class="h-10 w-10 rounded-none bg-white flex items-center justify-center shadow-sm text-slate-400 group-hover:text-indigo-500 transition-colors">
                         <i class="fa-solid fa-reply"></i>
                     </div>
                 </div>
 
-                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 shadow-inner">
+                <div class="bg-slate-50 p-5 rounded-none border border-slate-100 shadow-inner">
                     <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <i class="fa-regular fa-comment-dots"></i> Message Content
                     </p>
@@ -160,7 +157,7 @@
 
             <div class="mt-6 pt-6 border-t border-slate-100 flex justify-end">
                 <button onclick="closeContactView()"
-                    class="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold shadow-lg shadow-slate-900/10 hover:shadow-slate-900/20 active:scale-95 transition-all">
+                    class="px-6 py-2.5 rounded-none bg-slate-900 text-white text-sm font-bold shadow-lg shadow-slate-900/10 hover:shadow-slate-900/20 active:scale-95 transition-all">
                     Close Message
                 </button>
             </div>

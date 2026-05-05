@@ -106,36 +106,130 @@ def auth_dashboard(request):
 
 @never_cache
 @login_required(login_url='auth_login')
+def auth_categories(request):
+    category_list = Category.objects.all().order_by('name')
+    paginator = Paginator(category_list, 10)
+    page_number = request.GET.get('page')
+    categories = paginator.get_page(page_number)
+    return render(request, 'auth_categories.html', {'categories': categories})
+
+@never_cache
+@login_required(login_url='auth_login')
+def add_category(request):
+    if request.method == "POST":
+        name = request.POST.get('name')
+        status = request.POST.get('status') == 'Active'
+        Category.objects.create(name=name, status=status)
+        messages.success(request, "Category added successfully")
+    return redirect('auth_categories')
+
+@never_cache
+@login_required(login_url='auth_login')
+def edit_category(request, id):
+    category = get_object_or_404(Category, id=id)
+    if request.method == "POST":
+        category.name = request.POST.get('name')
+        category.status = request.POST.get('status') == 'Active'
+        category.save()
+        messages.success(request, "Category updated successfully")
+    return redirect('auth_categories')
+
+@never_cache
+@login_required(login_url='auth_login')
 def delete_category(request, id):
     Category.objects.filter(id=id).delete()
-    return redirect('auth_dashboard')
+    messages.success(request, "Category deleted successfully")
+    return redirect('auth_categories')
+
+@never_cache
+@login_required(login_url='auth_login')
+def auth_subcategories(request):
+    subcategory_list = Subcetegory.objects.select_related('category').all().order_by('category__name', 'name')
+    categories = Category.objects.all().order_by('name')
+    paginator = Paginator(subcategory_list, 10)
+    page_number = request.GET.get('page')
+    subcategories = paginator.get_page(page_number)
+    return render(request, 'auth_subcategories.html', {
+        'subcategories': subcategories,
+        'categories': categories
+    })
+
+@never_cache
+@login_required(login_url='auth_login')
+def add_subcategory(request):
+    if request.method == "POST":
+        category_id = request.POST.get('category')
+        name = request.POST.get('name')
+        status = request.POST.get('status') == 'Active'
+        category = get_object_or_404(Category, id=category_id)
+        Subcetegory.objects.create(category=category, name=name, status=status)
+        messages.success(request, "Subcategory added successfully")
+    return redirect('auth_subcategories')
+
+@never_cache
+@login_required(login_url='auth_login')
+def edit_subcategory(request, id):
+    subcategory = get_object_or_404(Subcetegory, id=id)
+    if request.method == "POST":
+        category_id = request.POST.get('category')
+        subcategory.category = get_object_or_404(Category, id=category_id)
+        subcategory.name = request.POST.get('name')
+        subcategory.status = request.POST.get('status') == 'Active'
+        subcategory.save()
+        messages.success(request, "Subcategory updated successfully")
+    return redirect('auth_subcategories')
 
 @never_cache
 @login_required(login_url='auth_login')
 def delete_subcategory(request, id):
     Subcetegory.objects.filter(id=id).delete()
-    return redirect('auth_dashboard')
+    messages.success(request, "Subcategory deleted successfully")
+    return redirect('auth_subcategories')
 
 @never_cache
 @login_required(login_url='auth_login')
 def auth_brands(request):
     brand_list = Brand.objects.select_related('subcetegory', 'subcetegory__category').all().order_by('-id')
+    subcategories = Subcetegory.objects.select_related('category').all().order_by('category__name', 'name')
     paginator = Paginator(brand_list, 10)
     page_number = request.GET.get('page')
     brands = paginator.get_page(page_number)
-    return render(request, 'auth_brands.html', {'brands': brands})
+    return render(request, 'auth_brands.html', {
+        'brands': brands,
+        'subcategories': subcategories
+    })
 
 @never_cache
 @login_required(login_url='auth_login')
-def delete_brand(request, id):
-    Brand.objects.filter(id=id).delete()
+def add_brand(request):
+    if request.method == "POST":
+        subcategory_id = request.POST.get('subcategory')
+        name = request.POST.get('name')
+        status = request.POST.get('status') == 'Active'
+        subcategory = get_object_or_404(Subcetegory, id=subcategory_id)
+        Brand.objects.create(subcetegory=subcategory, name=name, status=status)
+        messages.success(request, "Brand added successfully")
+    return redirect('auth_brands')
+
+@never_cache
+@login_required(login_url='auth_login')
+def edit_brand(request, id):
+    brand = get_object_or_404(Brand, id=id)
+    if request.method == "POST":
+        subcategory_id = request.POST.get('subcategory')
+        brand.subcetegory = get_object_or_404(Subcetegory, id=subcategory_id)
+        brand.name = request.POST.get('name')
+        brand.status = request.POST.get('status') == 'Active'
+        brand.save()
+        messages.success(request, "Brand updated successfully")
     return redirect('auth_brands')
 
 @never_cache
 @login_required(login_url='auth_login')
 def delete_brand(request, id):
     Brand.objects.filter(id=id).delete()
-    return redirect('auth_dashboard')
+    messages.success(request, "Brand deleted successfully")
+    return redirect('auth_brands')
 
 @never_cache
 @login_required(login_url='auth_login')
@@ -1493,5 +1587,4 @@ def delete_coupon(request, id):
     Coupon.objects.filter(id=id).delete()
     messages.success(request, "Coupon deleted successfully")
     return redirect('auth_coupons')
-        
-    return redirect(request.META.get('HTTP_REFERER', 'auth_dashboard'))
+

@@ -57,8 +57,16 @@ def work_dash(request):
     worker_id = request.session.get('worker_id')
     try:
         worker = Workers.objects.get(id=worker_id)
+        from django.utils import timezone
+        now = timezone.now().date()
+        approved_leaves = Leave.objects.filter(worker=worker, status="Approved").count()
+        pending_leaves = Leave.objects.filter(worker=worker, status="Pending").count()
+        upcoming_holidays = Holiday.objects.filter(date__gte=now).count()
         context = {
-            'worker': worker
+            'worker': worker,
+            'approved_leaves': approved_leaves,
+            'pending_leaves': pending_leaves,
+            'upcoming_holidays': upcoming_holidays,
         }
         return render(request, 'wk_dash.html', context)
     except Workers.DoesNotExist:

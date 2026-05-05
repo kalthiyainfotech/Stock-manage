@@ -168,7 +168,7 @@
             </div>
             <div class="flex items-center space-x-3 sm:space-x-4 lg:space-x-6">
                 <!-- Desktop Search Form (Hidden on Mobile) -->
-                <form action="{% url 'by_shop' %}" method="GET" id="desktop-search-form" class="hidden sm:flex relative items-center justify-end w-9 transition-all duration-500 overflow-hidden rounded-full bg-white z-[60]">
+                <form action="{% url 'by_shop' %}" method="GET" id="desktop-search-form" class="hidden sm:flex relative items-center justify-end w-9 transition-all duration-500 overflow-hidden rounded-none bg-white z-[60]">
                     <input type="text" name="q" id="desktop-search-input" placeholder="Search curations..." class="w-full h-9 pr-9 pl-4 bg-transparent text-xs outline-none transition-opacity duration-300 opacity-0 pointer-events-none">
                     <button type="button" id="desktop-search-btn" class="absolute right-0 w-9 h-9 flex items-center justify-center hover:text-accent transition-all duration-300 z-10 bg-white"><i data-lucide="search" class="w-5 h-5"></i></button>
                     <button type="button" id="desktop-search-close" class="absolute left-2 w-5 h-5 flex items-center justify-center text-gray-400 hover:text-accent transition-all opacity-0 pointer-events-none"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -195,13 +195,13 @@
         <div class="p-6 bg-white shadow-xl relative z-10 w-full pt-8 h-auto pb-8 rounded-b-3xl">
             <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
                 <span class="font-serif text-2xl font-black tracking-tighter text-primary">SEARCH<span class="text-accent">.</span></span>
-                <button type="button" id="close-mobile-search" class="p-3 bg-gray-50 rounded-full hover:bg-accent hover:text-white transition-all shadow-sm">
+                <button type="button" id="close-mobile-search" class="p-3 bg-gray-50 rounded-none hover:bg-accent hover:text-white transition-all shadow-sm">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <form action="{% url 'by_shop' %}" method="GET" id="mobile-search-form" class="relative group w-full">
-                <input type="text" name="q" id="mobile-search-input" placeholder="What are you looking for?" class="w-full bg-gray-50 border border-transparent focus:border-accent/30 rounded-2xl py-5 px-6 pr-16 text-sm outline-none transition-all">
-                <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-primary text-white rounded-xl shadow-md hover:bg-accent transition-all">
+                <input type="text" name="q" id="mobile-search-input" placeholder="What are you looking for?" class="w-full bg-gray-50 border border-transparent focus:border-accent/30 rounded-none py-5 px-6 pr-16 text-sm outline-none transition-all">
+                <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-primary text-white rounded-none shadow-md hover:bg-accent transition-all">
                     <i data-lucide="search" class="w-5 h-5"></i>
                 </button>
             </form>
@@ -213,14 +213,14 @@
 
     <div id="mobile-menu" class="fixed inset-0 z-[60] bg-white transform translate-x-full transition-transform duration-700 lg:hidden overflow-hidden">
         <!-- Decorative Background -->
-        <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-none blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
         <div class="absolute bottom-0 left-0 w-full h-1/2 bg-brandCream -z-10 opacity-50"></div>
         
         <div class="p-8 h-full flex flex-col relative z-20">
             <!-- Header -->
             <div class="flex justify-between items-center mb-16 text-primary">
                 <a href="{% url 'by_index' %}" class="font-serif text-3xl font-black tracking-tighter">LUXE<span class="text-accent">.</span></a>
-                <button id="close-mobile-menu" class="p-3 bg-gray-50 rounded-full hover:bg-accent hover:text-white transition-all shadow-sm">
+                <button id="close-mobile-menu" class="p-3 bg-gray-50 rounded-none hover:bg-accent hover:text-white transition-all shadow-sm">
                     <i data-lucide="x" class="w-6 h-6"></i>
                 </button>
             </div>
@@ -308,7 +308,7 @@
                 <div class="lg:col-span-1">
                     <h4 class="text-white text-[11px] uppercase tracking-[0.3em] font-bold mb-6 italic">The Inner Circle</h4>
                     <form class="relative">
-                        <input type="email" placeholder="Email Address" class="w-full bg-white/5 border border-white/10 px-4 py-4 rounded-xl text-white text-xs outline-none">
+                        <input type="email" placeholder="Email Address" class="w-full bg-white/5 border border-white/10 px-4 py-4 rounded-none text-white text-xs outline-none">
                         <button class="absolute right-4 top-1/2 -translate-y-1/2 text-accent"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
                     </form>
                 </div>

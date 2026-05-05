@@ -5,34 +5,31 @@
 <main class="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
     <!-- Header Section -->
     <div class="flex justify-end mb-8">
-        <form method="get" class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white p-2 rounded-2xl shadow-sm ring-1 ring-slate-100">
+        <form method="get" class="flex flex-col sm:flex-row sm:items-center gap-3 bg-white p-2 rounded-none shadow-sm ring-1 ring-slate-100">
             <div class="relative flex items-center">
                 <span class="absolute left-3 text-slate-400">
                     <i class="fa-regular fa-calendar-days text-sm"></i>
                 </span>
                 <input type="month" name="month" value="{{ month }}" 
-                    class="rounded-xl border-0 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-700
+                    class="rounded-none border-0 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-700
                            focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all cursor-pointer">
             </div>
             
-            <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/20 hover:bg-slate-800 hover:-translate-y-0.5 active:scale-95 transition-all w-full sm:w-auto">
+            <button class="inline-flex items-center justify-center gap-2 rounded-none bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/20 hover:bg-slate-800 hover:-translate-y-0.5 active:scale-95 transition-all w-full sm:w-auto">
                 <span>Apply Filter</span>
             </button>
         </form>
     </div>
 
-    <section class="mt-8 rounded-2xl border-0 ring-1 ring-slate-100 bg-white/90 backdrop-blur-md shadow-2xl shadow-indigo-100/40 relative overflow-hidden">
+    <section class="mt-8 rounded-none border-0 ring-1 ring-slate-100 bg-white/90 backdrop-blur-md shadow-2xl shadow-indigo-100/40 relative overflow-hidden">
         <div class="absolute inset-x-0 top-0 h-1 bg-[#192335]"></div>
         
         <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-0.5">
-                <p class="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
-                    Overview
-                </p>
                 <div class="text-sm text-slate-500 flex items-center gap-2">
-                    <span>Reporting for <span class="font-semibold text-slate-900 px-1.5 py-0.5 rounded-md bg-slate-100">{{ year }}</span>-<span class="font-semibold text-slate-900 px-1.5 py-0.5 rounded-md bg-slate-100">{{ month_num|stringformat:'02d' }}</span></span>
+                    <span>Reporting for <span class="font-semibold text-slate-900 px-1.5 py-0.5 rounded-none bg-slate-100">{{ year }}</span>-<span class="font-semibold text-slate-900 px-1.5 py-0.5 rounded-none bg-slate-100">{{ month_num|stringformat:'02d' }}</span></span>
                     <span class="text-slate-300">•</span>
-                    <span class="font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">{{ days_in_month }} days</span>
+                    <span class="font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-none border border-indigo-100">{{ days_in_month }} days</span>
                 </div>
             </div>
         </div>
@@ -56,7 +53,7 @@
                         <!-- Worker Profile -->
                         <td class="px-5 py-6">
                             <div class="flex flex-col items-center justify-center gap-2 text-center">
-                                <div class="h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-white shadow-xl ring-1 ring-slate-100 group transition-transform hover:scale-110">
+                                <div class="h-14 w-14 shrink-0 overflow-hidden rounded-none border-2 border-white shadow-xl ring-1 ring-slate-100 group transition-transform hover:scale-110">
                                     {% if row.worker.profile_picture %}
                                         <img src="{{ row.worker.profile_picture.url }}" alt="{{ row.worker.name }}" class="h-full w-full object-cover">
                                     {% else %}
@@ -75,7 +72,7 @@
                         <td class="px-5 py-6">
                             <div class="flex flex-col items-center justify-center gap-1.5 text-center">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest lg:hidden">Base Salary</span>
-                                <span class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl font-bold text-sm tracking-tight border border-slate-200/50">
+                                <span class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-none font-bold text-sm tracking-tight border border-slate-200/50">
                                     ₹ {{ row.base_salary|floatformat:2|intcomma }}
                                 </span>
                             </div>
@@ -85,7 +82,7 @@
                         <td class="px-5 py-6">
                             <div class="flex flex-col items-center justify-center gap-1.5 text-center">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest lg:hidden">Leaves</span>
-                                <span class="inline-flex items-center justify-center h-10 w-10 rounded-full bg-emerald-50 text-xs font-bold text-emerald-700 border-2 border-emerald-100 shadow-sm">
+                                <span class="inline-flex items-center justify-center h-10 w-10 rounded-none bg-emerald-50 text-xs font-bold text-emerald-700 border-2 border-emerald-100 shadow-sm">
                                     {{ row.total_leave_days }}
                                 </span>
                             </div>
@@ -95,7 +92,7 @@
                         <td class="px-5 py-6">
                             <div class="flex flex-col items-center justify-center gap-1.5 text-center">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest lg:hidden">Quota</span>
-                                <span class="text-xs font-bold px-3 py-1 rounded-full {% if row.total_leave_days <= 2 %}bg-sky-50 text-sky-600 border border-sky-100{% else %}bg-rose-50 text-rose-600 border border-rose-100{% endif %}">
+                                <span class="text-xs font-bold px-3 py-1 rounded-none {% if row.total_leave_days <= 2 %}bg-sky-50 text-sky-600 border border-sky-100{% else %}bg-rose-50 text-rose-600 border border-rose-100{% endif %}">
                                     {{ row.quota_used }}/2
                                 </span>
                             </div>
@@ -133,7 +130,7 @@
                         <td class="px-5 py-6 bg-emerald-50/10">
                             <div class="flex flex-col items-center justify-center gap-1.5 text-center">
                                 <span class="text-[10px] font-bold text-emerald-500/70 uppercase tracking-widest lg:hidden">Net Salary</span>
-                                <div class="bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-2xl shadow-sm">
+                                <div class="bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-none shadow-sm">
                                     <span class="text-emerald-700 font-black text-base tracking-tight">₹ {{ row.final_salary|floatformat:2|intcomma }}</span>
                                 </div>
                             </div>
@@ -143,7 +140,7 @@
                         <td class="px-5 py-6">
                             <div class="flex flex-col items-center justify-center gap-1.5 text-center">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest lg:hidden">History</span>
-                                <a href="{% url 'worker_salary_history' row.worker.id %}" class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white hover:bg-slate-800 hover:-translate-y-1 transition-all shadow-lg shadow-slate-900/20" title="Salary History">
+                                <a href="{% url 'worker_salary_history' row.worker.id %}" class="inline-flex h-10 w-10 items-center justify-center rounded-none bg-slate-900 text-white hover:bg-slate-800 hover:-translate-y-1 transition-all shadow-lg shadow-slate-900/20" title="Salary History">
                                     <i class="fa-solid fa-clock-rotate-left text-xs"></i>
                                 </a>
                             </div>
@@ -153,7 +150,7 @@
                     <tr>
                         <td colspan="8" class="px-5 py-20 text-center">
                             <div class="flex flex-col items-center gap-3">
-                                <div class="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center text-slate-300">
+                                <div class="h-12 w-12 rounded-none bg-slate-50 flex items-center justify-center text-slate-300">
                                     <i class="fa-solid fa-file-invoice text-2xl"></i>
                                 </div>
                                 <p class="text-slate-500 font-medium">No salary records found for this period.</p>

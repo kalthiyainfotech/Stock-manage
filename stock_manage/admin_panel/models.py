@@ -378,7 +378,7 @@ class Leave(models.Model):
     reason = models.TextField(blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Pending')
     total_minutes = models.IntegerField(default=0)
-    leave_days = models.FloatField(default=0)  # Total counted as 0, 0.5, 1.0 per day
+    leave_days = models.FloatField(default=0)  
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -66,12 +66,14 @@ def sup_dash(request):
         ).order_by("-created_at")
         delivered_count = Order.objects.filter(status="delivered").count()
         shipped_count = Order.objects.filter(status="shipped").count()
+        pending_count = Order.objects.filter(status__in=["confirmed", "processing"]).count()
         context = {
             'supplier': supplier,
             'orders': orders,
             'ORDER_STATUS_CHOICES': Order.ORDER_STATUS_CHOICES,
             'delivered_count': delivered_count,
             'shipped_count': shipped_count,
+            'pending_count': pending_count,
         }
         return render(request, 'sup_dash.html', context)
     except Suppliers.DoesNotExist:
@@ -83,12 +85,14 @@ def sup_dash(request):
 def sup_dash_stats_api(request):
     delivered_count = Order.objects.filter(status="delivered").count()
     shipped_count = Order.objects.filter(status="shipped").count()
+    pending_count = Order.objects.filter(status__in=["confirmed", "processing"]).count()
     total_orders = Order.objects.count()
     
     return JsonResponse({
         "total_orders": total_orders,
         "delivered_count": delivered_count,
         "shipped_count": shipped_count,
+        "pending_count": pending_count,
     })
 
 @never_cache

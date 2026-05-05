@@ -65,7 +65,7 @@
                 <section data-aos="fade-up">
                     <div class="flex items-center justify-between mb-8">
                         <div class="flex items-center space-x-4">
-                            <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">1</span>
+                            <span class="bg-primary text-white w-8 h-8 rounded-none flex items-center justify-center font-bold text-sm">1</span>
                             <h2 class="text-2xl font-serif">Delivery Address</h2>
                         </div>
                     </div>
@@ -73,7 +73,7 @@
                     {% if saved_addresses %}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                         {% for addr in saved_addresses %}
-                        <div class="address-card luxury-card p-5 rounded-2xl cursor-pointer transition-all border-2 border-transparent hover:border-accent/40 {% if addr.is_default %}active{% endif %}" 
+                        <div class="address-card luxury-card p-5 rounded-none cursor-pointer transition-all border-2 border-transparent hover:border-accent/40 {% if addr.is_default %}active{% endif %}" 
                              onclick="selectAddress(this, '{{ addr.id }}')">
                             <div class="flex justify-between items-start mb-3">
                                 <span class="address-badge {% if addr.address_type == 'home' %}bg-blue-100 text-blue-600{% elif addr.address_type == 'office' %}bg-purple-100 text-purple-600{% else %}bg-gray-100 text-gray-600{% endif %}">
@@ -99,9 +99,9 @@
                         </div>
                         {% endfor %}
                         
-                        <div class="border-2 border-dashed border-gray-200 rounded-2xl p-5 flex flex-col items-center justify-center text-gray-400 hover:text-accent hover:border-accent transition-all cursor-pointer group"
+                        <div class="border-2 border-dashed border-gray-200 rounded-none p-5 flex flex-col items-center justify-center text-gray-400 hover:text-accent hover:border-accent transition-all cursor-pointer group"
                              onclick="showNewAddressForm()">
-                            <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center mb-2 group-hover:bg-accent/10">
+                            <div class="w-10 h-10 rounded-none bg-gray-50 flex items-center justify-center mb-2 group-hover:bg-accent/10">
                                 <i data-lucide="plus" class="w-5 h-5"></i>
                             </div>
                             <span class="text-xs font-bold uppercase tracking-widest">Add New Address</span>
@@ -196,20 +196,20 @@
                                 <div class="flex gap-4">
                                     <label class="cursor-pointer">
                                         <input type="radio" name="address_type" value="home" checked class="hidden peer">
-                                        <span class="px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Home</span>
+                                        <span class="px-4 py-2 rounded-none border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Home</span>
                                     </label>
                                     <label class="cursor-pointer">
                                         <input type="radio" name="address_type" value="office" class="hidden peer">
-                                        <span class="px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Office</span>
+                                        <span class="px-4 py-2 rounded-none border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Office</span>
                                     </label>
                                     <label class="cursor-pointer">
                                         <input type="radio" name="address_type" value="other" class="hidden peer">
-                                        <span class="px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Other</span>
+                                        <span class="px-4 py-2 rounded-none border border-gray-200 text-xs font-bold uppercase tracking-widest peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all inline-block">Other</span>
                                     </label>
                                 </div>
                             </div>
                             <label class="flex items-center space-x-3 mt-6 cursor-pointer group">
-                                <input type="checkbox" name="save_address" checked class="w-5 h-5 rounded border-gray-300 text-accent focus:ring-accent">
+                                <input type="checkbox" name="save_address" checked class="w-5 h-5 rounded-none border-gray-300 text-accent focus:ring-accent">
                                 <span class="text-xs font-bold text-gray-500 uppercase tracking-widest group-hover:text-primary transition-colors">Save this address to book</span>
                             </label>
                         </div>
@@ -219,27 +219,27 @@
                 <!-- Delivery Time Slot Section -->
                 <section data-aos="fade-up" class="pt-12 border-t border-gray-100 mt-12">
                     <div class="flex items-center space-x-4 mb-8">
-                        <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">2</span>
+                        <span class="bg-primary text-white w-8 h-8 rounded-none flex items-center justify-center font-bold text-sm">2</span>
                         <h2 class="text-2xl font-serif">Preferred Delivery Time</h2>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <label class="cursor-pointer">
                             <input type="radio" name="delivery_time_slot" value="Anytime (9 AM - 9 PM)" checked class="hidden peer">
-                            <div class="time-slot p-4 border rounded-2xl text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
+                            <div class="time-slot p-4 border rounded-none text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
                                 <p class="text-xs font-bold uppercase tracking-widest mb-1">Standard</p>
                                 <p class="text-[10px] opacity-70">9 AM - 9 PM</p>
                             </div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="delivery_time_slot" value="Morning (9 AM - 12 PM)" class="hidden peer">
-                            <div class="time-slot p-4 border rounded-2xl text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
+                            <div class="time-slot p-4 border rounded-none text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
                                 <p class="text-xs font-bold uppercase tracking-widest mb-1">Morning</p>
                                 <p class="text-[10px] opacity-70">9 AM - 12 PM</p>
                             </div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="delivery_time_slot" value="Evening (5 PM - 9 PM)" class="hidden peer">
-                            <div class="time-slot p-4 border rounded-2xl text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
+                            <div class="time-slot p-4 border rounded-none text-center transition-all peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-accent">
                                 <p class="text-xs font-bold uppercase tracking-widest mb-1">Evening</p>
                                 <p class="text-[10px] opacity-70">5 PM - 9 PM</p>
                             </div>
@@ -250,25 +250,25 @@
                 <!-- Payment Section -->
                 <section data-aos="fade-up" class="pt-12 border-t border-gray-100 mt-12">
                     <div class="flex items-center space-x-4 mb-8">
-                        <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">3</span>
+                        <span class="bg-primary text-white w-8 h-8 rounded-none flex items-center justify-center font-bold text-sm">3</span>
                         <h2 class="text-2xl font-serif">Payment Method</h2>
                     </div>
                     <div class="grid gap-4">
                         <label class="relative block group">
                             <input type="radio" name="payment_method" value="upi" checked class="hidden peer">
-                            <div class="p-6 border-2 rounded-2xl cursor-pointer transition-all peer-checked:border-accent peer-checked:bg-accent/5 hover:border-accent/40 luxury-card">
+                            <div class="p-6 border-2 rounded-none cursor-pointer transition-all peer-checked:border-accent peer-checked:bg-accent/5 hover:border-accent/40 luxury-card">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center space-x-4">
-                                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center border border-gray-100 transition-transform group-hover:scale-110">
+                                        <div class="w-12 h-12 bg-white rounded-none flex items-center justify-center border border-gray-100 transition-transform group-hover:scale-110">
                                             <i data-lucide="credit-card" class="w-6 h-6 text-accent"></i>
                                         </div>
                                         <div>
-                                            <p class="font-bold">Pay via Razorpay</p>
+                                            <p class="font-bold">Pay via Online Payment</p>
                                             <p class="text-[10px] text-gray-400 uppercase tracking-widest">Cards, UPI, Netbanking</p>
                                         </div>
                                     </div>
-                                    <div class="w-6 h-6 rounded-full border-2 border-gray-200 peer-checked:border-accent peer-checked:bg-accent flex items-center justify-center">
-                                        <div class="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                    <div class="w-6 h-6 rounded-none border-2 border-gray-200 peer-checked:border-accent peer-checked:bg-accent flex items-center justify-center">
+                                        <div class="w-2 h-2 rounded-none bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
                                     </div>
                                 </div>
                             </div>
@@ -276,10 +276,10 @@
 
                         <label class="relative block group">
                             <input type="radio" name="payment_method" value="cash_on_delivery" class="hidden peer">
-                            <div class="p-6 border-2 rounded-2xl cursor-pointer transition-all peer-checked:border-accent peer-checked:bg-accent/5 hover:border-accent/40 luxury-card">
+                            <div class="p-6 border-2 rounded-none cursor-pointer transition-all peer-checked:border-accent peer-checked:bg-accent/5 hover:border-accent/40 luxury-card">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center space-x-4">
-                                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center border border-gray-100 transition-transform group-hover:scale-110">
+                                        <div class="w-12 h-12 bg-white rounded-none flex items-center justify-center border border-gray-100 transition-transform group-hover:scale-110">
                                             <i data-lucide="banknote" class="w-6 h-6 text-accent"></i>
                                         </div>
                                         <div>
@@ -287,8 +287,8 @@
                                             <p class="text-[10px] text-gray-400 uppercase tracking-widest">Pay when you receive</p>
                                         </div>
                                     </div>
-                                    <div class="w-6 h-6 rounded-full border-2 border-gray-200 peer-checked:border-accent peer-checked:bg-accent flex items-center justify-center">
-                                        <div class="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                    <div class="w-6 h-6 rounded-none border-2 border-gray-200 peer-checked:border-accent peer-checked:bg-accent flex items-center justify-center">
+                                        <div class="w-2 h-2 rounded-none bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
                                     </div>
                                 </div>
                             </div>
@@ -303,13 +303,13 @@
         <!-- Right Side: Order Summary -->
         <div class="lg:col-span-4">
             <div class="sticky top-32 space-y-8" data-aos="fade-left">
-                <div class="luxury-card p-8 rounded-3xl border border-accent/20">
+                <div class="luxury-card p-8 rounded-none border border-accent/20">
                     <h3 class="text-xl font-serif mb-8 text-primary">Order Summary</h3>
                     
                     <div class="space-y-6 mb-8 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
                         {% for item in cart_items %}
                         <div class="flex space-x-4">
-                            <div class="w-16 h-20 bg-brandCream rounded-xl overflow-hidden flex-shrink-0">
+                            <div class="w-16 h-20 bg-brandCream rounded-none overflow-hidden flex-shrink-0">
                                 <img src="{{ item.image_url }}" alt="{{ item.variant.product.name }}" class="w-full h-full object-cover">
                             </div>
                             <div class="flex-1">
@@ -321,7 +321,7 @@
                         {% endfor %}
                     </div>
 
-                    <div class="mb-8 p-4 bg-white/50 rounded-2xl border border-accent/10">
+                    <div class="mb-8 p-4 bg-white/50 rounded-none border border-accent/10">
                         <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 block mb-2">Promotional Code</label>
                         <div class="flex gap-2">
                             <input type="text" id="coupon-code" placeholder="ENTER CODE" class="flex-1 bg-transparent border-b border-gray-200 py-2 text-xs focus:outline-none focus:border-accent uppercase" {% if applied_coupon %}value="{{ applied_coupon.code }}" readonly{% endif %}>
@@ -353,7 +353,7 @@
                         </div>
                     </div>
 
-                    <button id="place-order-btn" class="w-full mt-10 bg-primary text-white py-5 rounded-2xl font-bold uppercase tracking-[0.2em] text-xs hover:bg-black transition-all transform hover:scale-[1.02] shadow-xl shadow-primary/10 flex items-center justify-center space-x-3 group">
+                    <button id="place-order-btn" class="w-full mt-10 bg-primary text-white py-5 rounded-none font-bold uppercase tracking-[0.2em] text-xs hover:bg-black transition-all transform hover:scale-[1.02] shadow-xl shadow-primary/10 flex items-center justify-center space-x-3 group">
                         <span>Place Order</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
                     </button>
@@ -366,15 +366,15 @@
 <!-- Delete Address Confirmation Modal -->
 <div id="delete-address-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
-    <div class="bg-white rounded-[2rem] max-w-sm w-full p-8 relative z-10 shadow-2xl border border-gray-100 animate-in zoom-in-95 duration-200">
-        <div class="w-16 h-16 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-6">
+    <div class="bg-white rounded-none max-w-sm w-full p-8 relative z-10 shadow-2xl border border-gray-100 animate-in zoom-in-95 duration-200">
+        <div class="w-16 h-16 bg-rose-50 rounded-none flex items-center justify-center mx-auto mb-6">
             <i data-lucide="trash-2" class="w-8 h-8 text-rose-500"></i>
         </div>
         <h3 class="text-xl font-serif text-center mb-2">Delete Address?</h3>
         <p class="text-gray-500 text-center text-sm mb-8">Are you sure you want to remove this address from your book? This action cannot be undone.</p>
         <div class="flex space-x-3">
-            <button onclick="closeDeleteModal()" class="flex-1 py-4 px-6 rounded-xl border border-gray-100 text-xs font-bold uppercase tracking-widest hover:bg-gray-50 transition-colors">Cancel</button>
-            <button id="confirm-delete-btn" class="flex-1 py-4 px-6 rounded-xl bg-rose-500 text-white text-xs font-bold uppercase tracking-widest hover:bg-rose-600 transition-colors">Delete</button>
+            <button onclick="closeDeleteModal()" class="flex-1 py-4 px-6 rounded-none border border-gray-100 text-xs font-bold uppercase tracking-widest hover:bg-gray-50 transition-colors">Cancel</button>
+            <button id="confirm-delete-btn" class="flex-1 py-4 px-6 rounded-none bg-rose-500 text-white text-xs font-bold uppercase tracking-widest hover:bg-rose-600 transition-colors">Delete</button>
         </div>
     </div>
 </div>
@@ -382,16 +382,16 @@
 <!-- Thank You Modal -->
 <div id="thankyou-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
-    <div class="bg-white rounded-[3rem] max-w-lg w-full p-12 relative z-10 shadow-2xl border border-accent/20 text-center animate-in zoom-in-95 duration-500">
-        <div class="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-8 relative">
-            <div class="absolute inset-0 bg-emerald-500/20 rounded-full animate-ping"></div>
+    <div class="bg-white rounded-none max-w-lg w-full p-12 relative z-10 shadow-2xl border border-accent/20 text-center animate-in zoom-in-95 duration-500">
+        <div class="w-24 h-24 bg-emerald-50 rounded-none flex items-center justify-center mx-auto mb-8 relative">
+            <div class="absolute inset-0 bg-emerald-500/20 rounded-none animate-ping"></div>
             <i data-lucide="check" class="w-12 h-12 text-emerald-500 relative z-10"></i>
         </div>
         
         <h2 class="text-4xl font-serif mb-4">Order Confirmed</h2>
         <p class="text-[10px] uppercase tracking-[0.3em] text-accent font-bold mb-8">Thank you for choosing LUXE</p>
         
-        <div class="bg-gray-50 rounded-3xl p-6 mb-10 text-left space-y-4">
+        <div class="bg-gray-50 rounded-none p-6 mb-10 text-left space-y-4">
             <div class="flex justify-between items-center pb-4 border-b border-gray-100">
                 <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Order Number</span>
                 <span id="modal-order-number" class="text-sm font-black font-serif text-primary">#ORD-0000</span>
@@ -400,8 +400,8 @@
         </div>
 
         <div class="grid grid-cols-2 gap-4">
-            <a href="{% url 'by_history' %}" class="py-5 bg-primary text-white rounded-2xl text-[10px] uppercase tracking-widest font-bold hover:bg-black transition-all text-center">Track Order</a>
-            <a href="{% url 'by_shop' %}" class="py-5 bg-white border border-gray-100 text-gray-400 rounded-2xl text-[10px] uppercase tracking-widest font-bold hover:text-primary hover:border-primary transition-all text-center">Continue Shop</a>
+            <a href="{% url 'by_history' %}" class="py-5 bg-primary text-white rounded-none text-[10px] uppercase tracking-widest font-bold hover:bg-black transition-all text-center">Track Order</a>
+            <a href="{% url 'by_shop' %}" class="py-5 bg-white border border-gray-100 text-gray-400 rounded-none text-[10px] uppercase tracking-widest font-bold hover:text-primary hover:border-primary transition-all text-center">Continue Shop</a>
         </div>
     </div>
 </div>
@@ -521,7 +521,7 @@
             // Disable button and show loading state
             const originalBtnHtml = placeOrderBtn.innerHTML;
             placeOrderBtn.disabled = true;
-            placeOrderBtn.innerHTML = '<span class="flex items-center space-x-2"><i class="w-4 h-4 animate-spin border-2 border-white/30 border-t-white rounded-full"></i> <span>Processing...</span></span>';
+            placeOrderBtn.innerHTML = '<span class="flex items-center space-x-2"><i class="w-4 h-4 animate-spin border-2 border-white/30 border-t-white rounded-none"></i> <span>Processing...</span></span>';
 
             // Submit form via AJAX
             const formData = new FormData(form);

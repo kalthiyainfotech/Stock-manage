@@ -3,7 +3,7 @@
 <!-- Responsive Listing: 2-Column Grid on Mobile (<1024px) | Vertical List on Desktop (>=1024px) -->
 <div class="grid grid-cols-2 lg:block gap-4 lg:space-y-8" id="product-list-fragment" data-total="{{ total }}">
     {% for item in page_obj %}
-    <div class="group flex flex-col lg:flex-row bg-white rounded-2xl lg:rounded-[2rem] overflow-hidden border border-gray-100 hover:shadow-3xl transition-all duration-500 relative min-h-0 lg:h-[320px]" data-aos="fade-up">
+    <div class="group flex flex-col lg:flex-row bg-white rounded-none lg:rounded-none overflow-hidden border border-gray-100 hover:shadow-3xl transition-all duration-500 relative min-h-0 lg:h-[320px]" data-aos="fade-up">
         
         <!-- Section 1: Image -->
         <div class="w-full lg:w-64 xl:w-80 h-auto aspect-[3/4] lg:aspect-auto lg:h-full shrink-0 relative overflow-hidden bg-brandCream">
@@ -12,12 +12,12 @@
             </a>
             <!-- Quick Wishlist -->
             <div class="absolute top-2 right-2 sm:top-4 sm:right-4 flex flex-col space-y-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-500 transform lg:-translate-x-4 lg:group-hover:translate-x-0">
-                <button onclick="toggleWishlist({{ item.id }}, this)" class="bg-white/80 backdrop-blur-md p-2 lg:p-3 rounded-full shadow-lg hover:bg-accent hover:text-white transition-all {% if item.id in wishlist_ids %}text-accent{% endif %}">
+                <button onclick="toggleWishlist({{ item.id }}, this)" class="bg-white/80 backdrop-blur-md p-2 lg:p-3 rounded-none shadow-lg hover:bg-accent hover:text-white transition-all {% if item.id in wishlist_ids %}text-accent{% endif %}">
                     <i data-lucide="heart" class="w-3 h-3 lg:w-4 lg:h-4 {% if item.id in wishlist_ids %}fill-current{% endif %}"></i>
                 </button>
             </div>
             {% if item.product.base_price > item.price %}
-            <div class="absolute top-2 left-2 lg:top-4 lg:right-4 lg:left-auto bg-accent text-white text-[7px] lg:text-[8px] font-black uppercase px-2 py-1 lg:px-3 lg:py-1.5 rounded-full shadow-lg">Sale</div>
+            <div class="absolute top-2 left-2 lg:top-4 lg:right-4 lg:left-auto bg-accent text-white text-[7px] lg:text-[8px] font-black uppercase px-2 py-1 lg:px-3 lg:py-1.5 rounded-none shadow-lg">Sale</div>
             {% endif %}
         </div>
 
@@ -34,7 +34,7 @@
                     </h4>
                     
                     <div class="flex items-center space-x-2 lg:space-x-3 mb-2 lg:mb-4">
-                        <div class="flex bg-green-600 text-white text-[7px] lg:text-[9px] items-center px-1 py-0.5 rounded font-bold">
+                        <div class="flex bg-green-600 text-white text-[7px] lg:text-[9px] items-center px-1 py-0.5 rounded-none font-bold">
                             4.5 <i data-lucide="star" class="w-2 h-2 lg:w-2.5 lg:h-2.5 ml-0.5 lg:ml-1 fill-current"></i>
                         </div>
                         <span class="hidden sm:inline text-[7px] lg:text-[9px] font-bold text-gray-400 uppercase tracking-widest">263 Reviews</span>
@@ -44,7 +44,7 @@
                     <ul class="hidden lg:block space-y-1 mb-4">
                         {% for spec in item.specs.all|slice:":3" %}
                         <li class="flex items-start text-[11px] text-gray-500 font-light line-clamp-2">
-                            <span class="w-1 h-1 bg-accent/40 rounded-full mt-1.5 mr-2 shrink-0"></span>
+                            <span class="w-1 h-1 bg-accent/40 rounded-none mt-1.5 mr-2 shrink-0"></span>
                             {{ spec.name }}: {{ spec.value }}
                         </li>
                         {% empty %}
@@ -72,13 +72,13 @@
                 </div>
 
                 <div class="flex flex-col gap-2 w-full">
-                    <a href="{% url 'by_add_to_cart' item.id %}" class="w-full text-center bg-primary text-white py-3 lg:py-4 rounded-xl text-[8px] lg:text-[10px] font-black uppercase tracking-[0.2em] hover:bg-accent transition-all shadow-lg hover:-translate-y-1">Add to Cart</a>
+                    <a href="{% url 'by_add_to_cart' item.id %}" class="w-full text-center bg-primary text-white py-3 lg:py-4 rounded-none text-[8px] lg:text-[10px] font-black uppercase tracking-[0.2em] hover:bg-accent transition-all shadow-lg hover:-translate-y-1">Add to Cart</a>
                 </div>
             </div>
         </div>
     </div>
     {% empty %}
-    <div class="py-32 text-center bg-white rounded-[3rem] border border-dashed border-gray-200">
+    <div class="py-32 text-center bg-white rounded-none border border-dashed border-gray-200">
         <i data-lucide="package-search" class="w-12 h-12 text-gray-300 mx-auto mb-6"></i>
         <p class="text-gray-400 uppercase tracking-widest text-sm font-light">No items match your criteria.</p>
     </div>
@@ -89,19 +89,19 @@
 {% if paginator.num_pages > 1 %}
 <div class="mt-20 flex justify-center space-x-2 lg:space-x-3" id="pagination-fragment">
     {% if page_obj.has_previous %}
-        <button onclick="applyFilters({{ page_obj.previous_page_number }})" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-full border border-gray-100 font-bold text-[8px] lg:text-[10px] hover:bg-gray-50 transition-colors"><i data-lucide="chevron-left" class="w-3 h-3 lg:w-4 lg:h-4"></i></button>
+        <button onclick="applyFilters({{ page_obj.previous_page_number }})" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-none border border-gray-100 font-bold text-[8px] lg:text-[10px] hover:bg-gray-50 transition-colors"><i data-lucide="chevron-left" class="w-3 h-3 lg:w-4 lg:h-4"></i></button>
     {% endif %}
     
     {% for num in paginator.page_range %}
         {% if page_obj.number == num %}
-            <button class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-full border border-gray-100 font-bold text-[8px] lg:text-[10px] bg-primary text-white">{{ num }}</button>
+            <button class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-none border border-gray-100 font-bold text-[8px] lg:text-[10px] bg-primary text-white">{{ num }}</button>
         {% elif num > page_obj.number|add:'-2' and num < page_obj.number|add:'2' %}
-            <button onclick="applyFilters({{ num }})" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-full border border-gray-100 font-bold text-[8px] lg:text-[10px] hover:bg-gray-50 transition-colors">{{ num }}</button>
+            <button onclick="applyFilters({{ num }})" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-none border border-gray-100 font-bold text-[8px] lg:text-[10px] hover:bg-gray-50 transition-colors">{{ num }}</button>
         {% endif %}
     {% endfor %}
 
     {% if page_obj.has_next %}
-        <button onclick="applyFilters({{ page_obj.next_page_number }})" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-full border border-gray-100 font-bold text-[8px] lg:text-[10px] hover:bg-gray-50 transition-colors"><i data-lucide="chevron-right" class="w-3 h-3 lg:w-4 lg:h-4"></i></button>
+        <button onclick="applyFilters({{ page_obj.next_page_number }})" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-none border border-gray-100 font-bold text-[8px] lg:text-[10px] hover:bg-gray-50 transition-colors"><i data-lucide="chevron-right" class="w-3 h-3 lg:w-4 lg:h-4"></i></button>
     {% endif %}
 </div>
 {% endif %}

@@ -11,8 +11,20 @@ urlpatterns = [
     path('api/check-supplier-email/', check_supplier_email, name='check_supplier_email'),
     path('supplier/edit/<int:id>/', edit_supplier, name='edit_supplier'),
     path('supplier/delete/<int:id>/', delete_supplier, name='delete_supplier'),
+    path('auth_categories/', auth_categories, name='auth_categories'),
+    path('add-category/', add_category, name='add_category'),
+    path('category/edit/<int:id>/', edit_category, name='edit_category'),
     path('category/delete/<int:id>/', delete_category, name='delete_category'),
+
+    path('auth_subcategories/', auth_subcategories, name='auth_subcategories'),
+    path('add-subcategory/', add_subcategory, name='add_subcategory'),
+    path('subcategory/edit/<int:id>/', edit_subcategory, name='edit_subcategory'),
     path('subcategory/delete/<int:id>/', delete_subcategory, name='delete_subcategory'),
+
+    path('auth_brands/', auth_brands, name='auth_brands'),
+    path('add-brand/', add_brand, name='add_brand'),
+    path('brand/edit/<int:id>/', edit_brand, name='edit_brand'),
+    path('brand/delete/<int:id>/', delete_brand, name='delete_brand'),
 
 
     path('auth_workers/',auth_workers,name='auth_workers'),
